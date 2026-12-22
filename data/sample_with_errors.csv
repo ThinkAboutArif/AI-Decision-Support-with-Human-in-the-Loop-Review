@@ -1,0 +1,6 @@
+case_id,student_reference,leave_type,start_date,end_date,reason,supporting_document_provided,submission_date,ground_truth_risk
+LR-101,SYN-201,Medical,2026-11-02,2026-11-03,Dental procedure with appointment slip.,Yes,2026-11-01,Low
+LR-102,SYN-202,Personal,2026-11-10,2026-11-08,Dates accidentally swapped.,No,2026-11-05,Medium
+LR-103,SYN-203,Vacation,2026-11-12,2026-11-14,Invalid leave type example.,No,2026-11-09,High
+LR-104,SYN-204,Family Emergency,2026-11-15,2026-11-16,,Yes,2026-11-14,Medium
+LR-105,SYN-205,Other,2026-11-20,2026-11-21,Community service event participation.,Maybe,2026-11-18,Low

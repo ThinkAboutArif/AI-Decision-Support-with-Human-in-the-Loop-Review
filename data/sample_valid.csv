@@ -1,0 +1,6 @@
+case_id,student_reference,leave_type,start_date,end_date,reason,supporting_document_provided,submission_date,ground_truth_risk
+LR-001,SYN-101,Medical,2026-11-02,2026-11-03,Seasonal flu with doctor clinic note attached.,Yes,2026-11-01,Low
+LR-002,SYN-102,Personal,2026-11-05,2026-11-06,Attending sibling graduation ceremony out of town.,Yes,2026-10-30,Low
+LR-003,SYN-103,Family Emergency,2026-11-10,2026-11-14,Grandparent hospitalized unexpectedly; travel needed.,No,2026-11-09,Medium
+LR-004,SYN-104,Medical,2026-11-16,2026-11-27,Extended surgery recovery during midterm exams.,No,2026-11-12,High
+LR-005,SYN-105,Other,2026-11-20,2026-11-20,Need leave for an unspecified personal matter.,No,2026-11-19,Medium
