@@ -1,7 +1,7 @@
 # MASTER PROMPT: AI Decision Support with Human-in-the-Loop Review
 
-Project: Student leave request review system (Flask + SQLite + Gemini API)
-Source of truth: the SRS (version 3.1), the UML diagrams (`AI_Decision_Support_UML_Diagrams.drawio`), and this file.
+Project: Student leave request review system (Flask + SQLite + configurable LLM API: Groq primary, Gemini backup)
+Source of truth: the SRS (version 3.2; v3.1 preserved untouched), the UML diagrams (embedded in SRS `.docx`), and this file.
 Progress record: `PROGRESS.md` (you must keep it up to date at all times)
 
 ---
@@ -62,13 +62,13 @@ You are building the system described in the SRS, one stage at a time. You work 
 | Project layout | Use the layout in Section 1.5 unless the user approves another. |
 | Database access | Use parameterized queries only. Never build SQL with string concatenation. Turn on SQLite foreign keys. (NFR-07) |
 | Output safety | Let the template engine escape all displayed text. Never mark user or AI text as safe HTML. (NFR-07) |
-| Secrets | The Gemini API key and the Flask secret key come only from environment variables or a `.env` file that is ignored by git. They must never appear in source code, logs, pages, test output, or commits. (NFR-04) |
+| Secrets | Provider API keys (`GROQ_API_KEY`, `GEMINI_API_KEY`), `AI_ENCRYPTION_KEY`, and `FLASK_SECRET_KEY` come only from environment variables or an ignored `.env` file (or Fernet-encrypted in SQLite for provider keys). They must never appear in source code, logs, pages, test output, or commits. (NFR-04) |
 | Configuration | Prompt text, prompt version, risk thresholds, timeouts, retry count, session timeout, and minimum text lengths live in a config file, not hard-coded in many places. (NFR-14) |
 | Time | Store all times in UTC as ISO-8601 text. Show local time only in the interface. |
 | Server-side checks | Every role and permission check happens on the server for every request. Hiding a button is not enough. (NFR-05) |
 | Errors | Invalid input or bad AI output gives a clear message to the user and never crashes the app. (NFR-11) |
 | Tests | Use `pytest`. Every requirement you implement needs at least one automated test where possible. Name tests with the requirement ID, for example `test_ac06_import_reports_rejected_rows`. |
-| Gemini in tests | Automated tests never call the real Gemini API. Use the fake client from Stage 4. Real Gemini is used only in the manual checks and in Stage 10. |
+| LLM providers in tests | Automated tests never call live Groq or Gemini APIs. Use `FakeProvider` from `app/ai/fake_provider.py`. Live providers are used only in manual checks and in Stage 10. |
 | Data | Synthetic data only. Never use real student names, IDs, or contact details. (NFR-17) |
 | Code quality | Clear names, short functions, comments only where the reason is not obvious, type hints on public functions. Keep it simple; this is a semester project. |
 | Version control | Git from Stage 0. `.gitignore` must include `.env`, the database file, virtual environment, `__pycache__`, and test caches. |
@@ -82,7 +82,7 @@ You are building the system described in the SRS, one stage at a time. You work 
 | Case statuses | New, AI Processing, Awaiting Review, AI Unavailable, Decided. |
 | Decision outcomes | Approve, Reject, Request More Information. |
 | Leave types | Medical, Family Emergency, Personal, Other. |
-| CSV columns (required) | `case_id`, `student_reference`, `leave_type`, `start_date`, `end_date`, `reason`, `supporting_document_provided` (Yes/No), `submission_date`. Optional: `ground_truth_risk` (Low/Medium/High, test data only, never sent to Gemini). |
+| CSV columns (required) | `case_id`, `student_reference`, `leave_type`, `start_date`, `end_date`, `reason`, `supporting_document_provided` (Yes/No), `submission_date`. Optional: `ground_truth_risk` (Low/Medium/High, test data only, never sent to any LLM provider). |
 | Calculated field | `days_requested` is calculated by the system from the dates. It is not in the CSV. |
 | Dates | `YYYY-MM-DD`. `end_date` must not be earlier than `start_date`. |
 | AI response (JSON) | `summary`, `risk_score` (integer 0 to 100), `risk_level` (Low/Medium/High), `recommended_action` (Approve/Reject/Request More Information), `reasons_for` (list), `reasons_against` (list), `missing_information` (list), `confidence` (Low/Medium/High). |
@@ -90,9 +90,9 @@ You are building the system described in the SRS, one stage at a time. You work 
 | Restricted case | A case is Restricted if any one is true: risk level is High; AI confidence is Low; the AI lists missing information; the selected decision is Reject. (FR-24) |
 | Written reason | One text field serves as both the override reason and the Restricted-case justification. Minimum 10 characters. Required for every override and for every decision on a Restricted case (even when accepting the AI). (FR-28, FR-29) |
 | Reopen | Administrator only. Needs a written reason of at least 10 characters. Status returns to Awaiting Review. The earlier decision stays visible in the case timeline. (FR-32) |
-| AI retries and timeout | If the response is invalid: retry up to 2 times (3 attempts in total). Timeout 30 seconds per request. Then status becomes AI Unavailable. (FR-17, FR-18, NFR-02) |
+| AI retries and failover | Retry temporary errors (`rate_limit`, `network`, `outage`, `timeout`) up to 2 times (3 attempts total) with capped backoff (max 10s, respects `retry-after`). Do NOT retry `daily_quota` (fail over immediately to backup Gemini). Do NOT retry or fail over `auth`/`invalid_model` (surface to Admin). Retry `invalid_response` up to 2 times without silent failover. Timeout 30 seconds per request. On final failure status becomes `AI Unavailable`. (FR-17, FR-18, NFR-02) |
 | Session | Ends after 30 minutes of inactivity (proposed value, configurable). Password minimum length 8 (proposed value, configurable). |
-| Never allowed | Automatic final decisions. Bulk accept or approve. Editing or deleting audit entries. Sending real personal data to Gemini. API key in source code. |
+| Never allowed | Automatic final decisions. Bulk accept or approve. Editing or deleting audit entries. Sending real personal data to any LLM provider. API keys in source code. |
 | Performance targets | Review queue loads within 2 seconds for 200 cases. One recommendation within 30 seconds. (NFR-01, NFR-02) |
 
 ### 1.5 Recommended project layout
@@ -106,7 +106,7 @@ leave-hitl/
     schema.sql             # tables from the ERD
     auth/                  # routes.py, service.py
     cases/                 # routes.py, service.py, importer.py
-    ai/                    # service.py, prompt.py, schema.py, gemini_client.py, fake_client.py
+    ai/                    # base.py, errors.py, registry.py, groq_provider.py, gemini_provider.py, fake_provider.py, schema.py, prompt.py, crypto.py, service.py, settings_service.py, settings_routes.py
     review/                # routes.py, service.py, rules.py
     audit/                 # service.py, routes.py
     reports/               # service.py, routes.py
@@ -352,7 +352,7 @@ STAGE REPORT: Stage N, <name>
 
 ## STAGE 4: AI recommendation service
 
-**Goal:** Each new case gets a validated, structured recommendation from Gemini, with retries and a safe failure path. Tests use a fake client; the real client is checked manually.
+**Goal:** Each new case gets a validated, structured recommendation from the configured LLM provider (Groq `openai/gpt-oss-120b` primary, Google Gemini `gemini-3.5-flash-lite` backup), with bounded retries, safe failover, and an `AI Unavailable` failure path. Tests use `FakeProvider`; live providers are checked manually.
 
 **Read first:** SRS Section 4.3 (FR-14 to 21), NFR-02, 03, 08, 09, 11, UC-04, the sequence diagram (Phase 1), AC-07 to AC-09, AC-28.
 
@@ -374,7 +374,7 @@ STAGE REPORT: Stage N, <name>
 - Completion: client tests with the fake client; the real client is not called in tests.
 
 **S4-T4 AI service logic (FR-17, FR-18, FR-19)**
-- `process_case(case)`: set status `AI Processing`; call the client; validate; on invalid response retry up to 2 times; on success store the recommendation (model name, prompt version, generation time, raw response, all schema fields) and set `Awaiting Review`; on final failure, timeout, or API error set `AI Unavailable`.
+- `process_case(case)`: set status `AI Processing`; call the active primary provider (`groq`); validate; retry temporary errors (`rate_limit`, `network`, `outage`, `timeout`) with capped backoff; fail over immediately to backup (`gemini`) on `daily_quota` or after exhausted temporary retries; do not fail over on `auth`, `invalid_model`, or `invalid_response`; on success store the recommendation (`provider_name`, `model_name`, prompt version, generation time, raw response, all schema fields, system-derived `risk_level`) and set `Awaiting Review`; on final failure set `AI Unavailable`.
 - Write audit entries: AI recommendation generated, or AI failure.
 - Completion: AC-07, AC-08, AC-09 tests pass with the fake client.
 
@@ -383,8 +383,8 @@ STAGE REPORT: Stage N, <name>
 - The rest of the app must keep working while AI processing runs or fails (NFR-09).
 - Completion: test with the fake client that a failing AI does not stop other pages; manual check of progress display.
 
-**S4-T6 Manual check with the real Gemini**
-- With the user's key, process 3 of the sample cases. Record the three raw responses (shortened) and whether they validated. Do not paste the key anywhere.
+**S4-T6 Manual check with live primary provider (Groq)**
+- With the user's key, process 3 of the sample cases using Groq (`openai/gpt-oss-120b`). Record the three raw responses (shortened), latency, rate-limit headers, and whether they validated. Do not paste any key anywhere.
 - Completion: results written in `PROGRESS.md` (Verification Log).
 
 ### Stage 4 completion criteria
@@ -599,11 +599,11 @@ STAGE REPORT: Stage N, <name>
 
 ### Tasks
 
-**S10-T1 VV-01 Decision quality (automated + real Gemini)**
-- Import the synthetic dataset, process all cases with the real Gemini (respect the rate limits, run in batches over time if needed), then use the Stage 9 agreement report. Record accuracy, per-level recall, and the confusion table in `docs/VV_results.md`.
+**S10-T1 VV-01 Decision quality (automated + live LLM provider)**
+- Import the synthetic dataset, process all cases with the configured primary provider (Groq, failing over to Gemini only as configured; respect rate limits and run in batches if needed), then use the Stage 9 agreement report. Record accuracy, per-level recall, and the confusion table in `docs/VV_results.md`.
 - Target: High-risk recall of at least 80% (initial target, TBD-09). Report the real number even if it misses the target, and add a short, honest explanation of the errors.
 
-**S10-T2 VV-02 Repeatability (real Gemini)**
+**S10-T2 VV-02 Repeatability (live LLM provider)**
 - Run 10 chosen cases 5 times each. Report the share of cases with the same recommended action every time (target 90% or more).
 
 **S10-T3 VV-05 Access control (automated)**
@@ -674,6 +674,6 @@ STAGE REPORT: Stage N, <name>
 | A test fails and you cannot fix it quickly | Record the issue, set the task `BLOCKED`, explain what you tried, and ask the user. |
 | The SRS is unclear or contradicts itself | Stop. Ask the user. Record the question. |
 | You think a requirement should change | Do not change it. Add a row to SRS Change Requests and tell the user. |
-| The Gemini API is down or limits are hit | Use the fake client for development, record the problem, and continue with tasks that do not need the real API. Tell the user. |
+| The active LLM provider is down or limits are hit | Let configured failover switch to backup Gemini where allowed, or use `FakeProvider` for development; record the problem, continue with tasks that do not need the live API, and tell the user. |
 | You find a bug in an approved stage | Do not silently fix it. Tell the user, record it in the Issues Log, and ask whether to fix it now. |
 | The user asks for something outside the SRS | Do it only if the user confirms it is a deliberate change; record it in the Decisions Log. |
