@@ -18,12 +18,12 @@ This file is the single record of the real state of the project. The agent updat
 | Project | AI Decision Support with Human-in-the-Loop Review (student leave requests) |
 | SRS version | 3.1 |
 | Current stage | Stage 0: Project setup and confirmations |
-| Current task | S0-T3: Python environment and minimal app |
+| Current task | S0-T4: Configuration and secrets |
 | Last updated | 2026-12-22 |
 | Overall status | IN PROGRESS |
-| Tasks done | 2 of 68 |
+| Tasks done | 3 of 68 |
 | Waiting for the user? | No |
-| Next action | Create virtual environment, requirements.txt, and minimal /health app |
+| Next action | Create .env.example, config/settings.json, and app/config.py with tests |
 
 ### System Summary and Stage Plan (S0-T1)
 
@@ -39,7 +39,7 @@ The 12 stages (0–11) build incrementally: setup and Gemini check (0), DB/audit
 
 | Stage | Name | Status | Started | Finished | Approved by user | Tasks done |
 |---|---|---|---|---|---|---|
-| 0 | Project setup and confirmations | IN PROGRESS | 2026-12-22 | | | 2/6 |
+| 0 | Project setup and confirmations | IN PROGRESS | 2026-12-22 | | | 3/6 |
 | 1 | Database and audit core | NOT STARTED | | | | 0/5 |
 | 2 | Authentication, roles, and user management | NOT STARTED | | | | 0/6 |
 | 3 | Case import and review queue | NOT STARTED | | | | 0/5 |
@@ -62,8 +62,8 @@ Fill in **Commit** (message or hash), **Tests / checks run**, and **Result** whe
 |---|---|---|---|---|---|---|
 | S0-T1 | Read and confirm understanding | DONE | S0-T1 (initial commit with S0-T2) | Read full SRS v3.1 text (1,223 lines), all 9 diagrams, and MASTER_PROMPT.md | Summary and questions recorded in PROGRESS.md | Diagrams in `.docx` confirmed sufficient by user |
 | S0-T2 | Create repository and layout | DONE | S0-T2: Create repository layout and .gitignore | `git init`; `git check-ignore -v .env`, `app.db`, `.venv/`; `git status` | PASS — all three ignored; layout matches Section 1.5 | |
-| S0-T3 | Python environment and minimal app | IN PROGRESS | | | | |
-| S0-T4 | Configuration and secrets | NOT STARTED | | | | |
+| S0-T3 | Python environment and minimal app | DONE | S0-T3: Set up venv, Flask, and /health smoke test | `.venv\Scripts\python.exe -m pytest -v` | PASS — 1 passed in 0.48s (`test_health_returns_ok`) | Python 3.10.11, Flask 3.1.3, pytest 8.4.2, python-dotenv 1.2.4, google-genai 1.75.0 |
+| S0-T4 | Configuration and secrets | IN PROGRESS | | | | |
 | S0-T5 | Gemini connection check | NOT STARTED | | | | |
 | S0-T6 | Test and README skeleton | NOT STARTED | | | | |
 
@@ -289,7 +289,7 @@ Update a row when the requirement is implemented **and** verified. Status words:
 | NFR-13 | Same section names on every case | Should | 7 | NOT STARTED | |
 | NFR-14 | Prompt, thresholds, timeouts kept in configuration | Should | 0, 1 | NOT STARTED | |
 | NFR-15 | Source code under version control | Should | 0 | DONE (verified) | `git init` completed; `.gitignore` verified with `git check-ignore -v` |
-| NFR-16 | Runs on Windows 10/11 and Chrome, Firefox, Edge | Should | 0, 11 | NOT STARTED | |
+| NFR-16 | Runs on Windows 10/11 and Chrome, Firefox, Edge | Should | 0, 11 | PARTLY | Runs on Windows with Python 3.10.11 and Flask 3.1.3; browser testing pending Stage 2–11 |
 | NFR-17 | Only synthetic data stored or sent to Gemini | Must | 0 and every stage | NOT STARTED | |
 
 ### 5.3 Acceptance criteria (AC)
@@ -363,7 +363,7 @@ Add one row every time you run a meaningful check (test suite run, manual walkth
 
 | Date | Stage / Task | What was run (command or manual steps) | Result (passed, failed, numbers) | Follow-up |
 |---|---|---|---|---|
-| | | | | |
+| 2026-12-22 | S0-T3 | `.venv\Scripts\python.exe -m pytest -v` | 1 passed, 0 failed (`test_health_returns_ok`) | Proceed to S0-T4 |
 
 ## 7. Issues Log
 
@@ -415,7 +415,7 @@ Ask here whenever something is unclear. The user answers in the last column. Ite
 
 | # | Date | Stage / Task | Decision | Reason | User approved? |
 |---|---|---|---|---|---|
-| D1 | | | | | |
+| D1 | 2026-12-22 | S0-T3 | Use Python 3.10.11 with `.venv` virtual environment (resolves TBD-03) and packages `Flask==3.1.3`, `pytest==8.4.2`, `python-dotenv==1.2.4`, `google-genai==1.75.0` | Installed system Python is 3.10.11; `google-genai` is Google's current official SDK | Pending |
 
 ## 10. SRS Change Requests
 
@@ -429,9 +429,9 @@ Do not edit the SRS. List any proposed change here for the user to decide.
 
 | Item | Value |
 |---|---|
-| Python version | (fill in Stage 0) |
-| Flask version | |
-| Other main packages | (see requirements.txt) |
+| Python version | 3.10.11 |
+| Flask version | 3.1.3 |
+| Other main packages | `pytest==8.4.2`, `python-dotenv==1.2.4`, `google-genai==1.75.0` (see `requirements.txt`) |
 | Gemini model | (fill in Stage 0) |
 | Gemini free-tier limits (per minute / per day) | (fill in Stage 0, copy from the official documentation) |
 | Operating system | Windows 10 / 11 |
