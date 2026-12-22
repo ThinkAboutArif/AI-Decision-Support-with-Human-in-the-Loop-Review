@@ -17,13 +17,13 @@ This file is the single record of the real state of the project. The agent updat
 |---|---|
 | Project | AI Decision Support with Human-in-the-Loop Review (student leave requests) |
 | SRS version | 3.2 (v3.1 preserved untouched) |
-| Current stage | Provider Migration Stage 5 (complete, awaiting approval) |
-| Current task | Migration Stage 5: SRS v3.2, README.md, and MASTER_PROMPT.md alignment |
+| Current stage | Provider Migration Stage 6 (complete, awaiting approval) |
+| Current task | Migration Stage 6: Final integration/security checks and migration report |
 | Last updated | 2026-12-22 |
 | Overall status | AWAITING APPROVAL |
-| Tasks done | Migration Stages 1–5 done (60/60 tests passing; SRS v3.2, README, MASTER_PROMPT aligned) |
-| Waiting for the user? | Yes — approve Migration Stage 5, then proceed to Migration Stage 6 (final integration/security checks & report) |
-| Next action | Review Migration Stage 5 docs (`SRS v3.2`, `README.md`, `MASTER_PROMPT.md`) and reply `Approved Migration Stage 5` |
+| Tasks done | Migration Stages 1–6 done (63/63 tests passing; SQL/secret checks clean; pushed to `origin/dev`) |
+| Waiting for the user? | Yes — approve Migration Stage 6 to close provider migration, then resume core app Stages 3/5/6/7/8/9 |
+| Next action | Review final Migration Stage 6 report and reply `Approved Migration Stage 6` |
 
 ### System Summary and Stage Plan (S0-T1)
 
@@ -377,6 +377,8 @@ Add one row every time you run a meaningful check (test suite run, manual walkth
 | 2026-12-22 | Migration S4 | `.venv\Scripts\python.exe -m pytest` | 60 passed, 0 failed (10.92s) | Failover, daily quota no-retry, auth/invalid_model no-failover, risk derivation, schema consistency, prompt injection verified |
 | 2026-12-22 | Migration S5 | `build_srs_v32.py` + `word/media/` check + `gemini` text audit | PASS — 46/46 edits applied, all 9 diagrams preserved, 25 aligned provider mentions, `SRS v3.1` untouched | Committed `488e5d7` |
 | 2026-12-22 | Migration S5 | Updated `README.md` and `MASTER_PROMPT.md` | PASS — aligned with Groq `openai/gpt-oss-120b` primary, Gemini `gemini-3.5-flash-lite` backup, `AI_ENCRYPTION_KEY`, and SRS v3.2 | Committed `38179b3`, `24bca14` |
+| 2026-12-22 | Migration S6 | Security & SQL audit (`git grep` on `app/`, `git ls-files .env *.db *.sqlite*`) | PASS — 0 tracked secrets/DBs, 0 real API keys in repo, 0 dynamic f-string SQL queries | NFR-04 and NFR-07 clean |
+| 2026-12-22 | Migration S6 | `.venv\Scripts\python.exe -m pytest -v` | 63 passed, 0 failed (12.36s) | Includes 3 new E2E tests in `tests/test_migration_integration.py` |
 
 ## 7. Issues Log
 
@@ -465,6 +467,6 @@ Keep this short and current: what is left, what is blocked, and what the user mu
 
 | Item | Type (remaining / blocked / needs user) | Detail |
 |---|---|---|
-| Migration Stage 5 | awaiting approval | SRS v3.2 `.docx` (v3.1 preserved, 9 diagrams intact), `README.md`, and `MASTER_PROMPT.md` aligned and pushed to `origin/dev` |
-| Migration Stage 6 | remaining | Full integration/security tests & final migration report |
+| Migration Stage 6 | awaiting approval | Full suite 63/63 passing, E2E failover/role-switch/RBAC tests added, SQL/secret hygiene verified |
+| Core app stages | remaining | Stage 3 (CSV import/queue), Stage 5 (ranking/Restricted UI), Stage 6 (decision workflow), Stage 7 (bias-reduction UI), Stage 8 (audit screens/export), Stage 9 (reports/dataset), Stages 10–11 |
 | GitHub remote | connected | `origin` → `https://github.com/ThinkAboutArif/AI-Decision-Support-with-Human-in-the-Loop-Review.git` (branch `dev`) |
