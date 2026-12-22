@@ -1,9 +1,10 @@
 """Routes for CSV case import, review queue, and case detail (FR-08 to FR-13)."""
 
-from flask import Blueprint, abort, flash, g, render_template, request
+from flask import Blueprint, abort, current_app, flash, g, render_template, request, session
 
+from app.audit.service import utc_now_iso
 from app.auth.routes import login_required, role_required
-from app.auth.service import ROLE_ADMIN
+from app.auth.service import ROLE_ADMIN, ROLE_REVIEWER
 from app.cases.importer import ImportFileError, ImportResult, import_cases_from_csv
 from app.cases.service import (
     ALLOWED_RISK_LEVELS,
@@ -14,7 +15,8 @@ from app.cases.service import (
     list_cases,
 )
 from app.db import get_db, transaction
-from app.review.rules import is_restricted, restricted_reasons
+from app.review.rules import restricted_reasons
+from app.review.service import ALLOWED_OUTCOMES, DECIDABLE_STATUSES, list_decisions_for_case
 from app.security import validate_csrf
 
 cases_bp = Blueprint("cases", __name__, url_prefix="/cases")
@@ -108,10 +110,21 @@ def detail_page(case_id: str):
     recommendation = get_latest_recommendation(conn, case_id)
     rec_dict = dict(recommendation) if recommendation is not None else None
     reasons = restricted_reasons(rec_dict)
+    decisions = list_decisions_for_case(conn, case_id)
+
+    if g.user["role"] == ROLE_REVIEWER and case["status"] in DECIDABLE_STATUSES:
+        opened_map = dict(session.get("case_opened_at") or {})
+        opened_map.setdefault(case_id, utc_now_iso())
+        session["case_opened_at"] = opened_map
+
     return render_template(
         "cases/detail.html",
         case=case,
         recommendation=recommendation,
         is_restricted=bool(reasons),
         restricted_reasons=reasons,
+        decisions=decisions,
+        allowed_outcomes=ALLOWED_OUTCOMES,
+        decidable_statuses=DECIDABLE_STATUSES,
+        min_reason_length=int(current_app.config.get("MIN_REASON_LENGTH", 10)),
     )

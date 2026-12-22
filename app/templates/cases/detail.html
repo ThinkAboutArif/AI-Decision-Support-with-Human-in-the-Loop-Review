@@ -32,4 +32,81 @@
     </tbody>
   </table>
 </div>
+
+{% if case['status'] == 'AI Unavailable' %}
+  <div class="card">
+    <h3>AI Recommendation</h3>
+    <p class="muted">No AI recommendation is available for this case. A Reviewer may still decide it manually.</p>
+  </div>
+{% endif %}
+
+{% if g.user.role == 'Reviewer' and case['status'] in decidable_statuses %}
+  <div class="card">
+    <h3>Record Decision</h3>
+    <form method="post" action="{{ url_for('review.confirm_decision', case_id=case['case_id']) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label for="decision_outcome">Decision Outcome</label>
+        <select id="decision_outcome" name="decision_outcome" required>
+          {% for outcome in allowed_outcomes %}
+            <option value="{{ outcome }}">{{ outcome }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="reason">
+          Written Reason / Justification
+          <span class="muted">(required, min {{ min_reason_length }} chars, for overrides, Restricted cases, or Reject)</span>
+        </label>
+        <textarea id="reason" name="reason" rows="3" style="width: 100%;"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Review &amp; Confirm Decision</button>
+    </form>
+  </div>
+{% elif case['status'] == 'Decided' %}
+  <div class="card">
+    <h3>Decision Recorded (Read-Only)</h3>
+    <p class="muted">This case is Decided and read-only. Only an Administrator may reopen it.</p>
+    {% if g.user.role == 'Administrator' %}
+      <form method="post" action="{{ url_for('review.reopen_case_route', case_id=case['case_id']) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label for="reopen_reason">Reason to Reopen (min {{ min_reason_length }} characters)</label>
+          <textarea id="reopen_reason" name="reason" rows="2" style="width: 100%;" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-secondary">Reopen Case</button>
+      </form>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% if decisions %}
+  <div class="card">
+    <h3>Decision History</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Date (UTC)</th>
+          <th>Reviewer</th>
+          <th>Outcome</th>
+          <th>Override?</th>
+          <th>Restricted?</th>
+          <th>Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in decisions %}
+          <tr>
+            <td>{{ d['decided_at'] }}</td>
+            <td>{{ d['reviewer_username'] }}</td>
+            <td>{{ d['decision_outcome'] }}</td>
+            <td>{{ 'No AI' if d['accepted_ai'] is none else ('Yes' if d['is_override'] else 'No') }}</td>
+            <td>{{ 'Yes' if d['is_restricted'] else 'No' }}</td>
+            <td>{{ d['reason'] or '—' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
 {% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Confirm Decision — {{ case['case_id'] }}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Confirm Decision for {{ case['case_id'] }}</h2>
+  <p class="muted">Please review your decision carefully. Nothing has been saved yet.</p>
+
+  <table>
+    <tbody>
+      <tr><th>Case ID</th><td>{{ case['case_id'] }}</td></tr>
+      <tr><th>Student Reference</th><td>{{ case['student_reference'] }}</td></tr>
+      <tr><th>Selected Outcome</th><td><strong>{{ decision_outcome }}</strong></td></tr>
+      <tr>
+        <th>AI Alignment</th>
+        <td>
+          {% if not has_ai %}
+            Made without AI recommendation
+          {% elif is_override %}
+            Override of AI recommendation
+          {% else %}
+            Accepts AI recommendation
+          {% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th>Restricted Case</th>
+        <td>
+          {% if is_restricted %}
+            <span class="badge-restricted">Restricted</span> ({{ restricted_reasons|join(', ') }})
+          {% else %}
+            No
+          {% endif %}
+        </td>
+      </tr>
+      <tr><th>Written Reason / Justification</th><td>{{ reason or '—' }}</td></tr>
+    </tbody>
+  </table>
+
+  <div class="actions-row" style="margin-top: 1rem;">
+    <form method="post" action="{{ url_for('review.submit_decision_route', case_id=case['case_id']) }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="decision_outcome" value="{{ decision_outcome }}">
+      <input type="hidden" name="reason" value="{{ reason }}">
+      <button type="submit" class="btn btn-primary">Confirm and Save Decision</button>
+    </form>
+    <a href="{{ url_for('cases.detail_page', case_id=case['case_id']) }}" class="btn btn-secondary">Cancel</a>
+  </div>
+</div>
+{% endblock %}
