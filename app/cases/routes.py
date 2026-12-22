@@ -15,7 +15,7 @@ from app.cases.service import (
     list_cases,
 )
 from app.db import get_db, transaction
-from app.review.rules import restricted_reasons
+from app.review.rules import is_restricted, restricted_reasons
 from app.review.service import ALLOWED_OUTCOMES, DECIDABLE_STATUSES, list_decisions_for_case
 from app.security import validate_csrf
 
