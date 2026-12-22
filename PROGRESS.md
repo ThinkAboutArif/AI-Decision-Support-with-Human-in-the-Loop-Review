@@ -17,13 +17,13 @@ This file is the single record of the real state of the project. The agent updat
 |---|---|
 | Project | AI Decision Support with Human-in-the-Loop Review (student leave requests) |
 | SRS version | 3.2 (v3.1 preserved untouched) |
-| Current stage | Core Stage 5: Risk level, ranking, and Restricted cases (AWAITING APPROVAL) |
-| Current task | S5-T1 to S5-T4 complete |
+| Current stage | Core Stage 6: Review and decision workflow (AWAITING APPROVAL) |
+| Current task | S6-T1 to S6-T8 complete |
 | Last updated | 2026-12-23 |
 | Overall status | AWAITING APPROVAL |
-| Tasks done | Migration Stages 1–6 + Core Stages 3 & 5 done (72/72 tests passing; pushed to `origin/dev`) |
-| Waiting for the user? | Yes — review Core Stage 5 and reply `Approved Stage 5` |
-| Next action | After approval, proceed to Core Stage 6 (human review & decision workflow) |
+| Tasks done | Migration Stages 1–6 + Core Stages 3, 5 & 6 done (79/79 tests passing; pushed to `origin/dev`) |
+| Waiting for the user? | Yes — review Core Stage 6 and reply `Approved Stage 6` |
+| Next action | After approval, proceed to Core Stage 7 (collapsed recommendation panel & automation-bias UI) |
 
 ### System Summary and Stage Plan (S0-T1)
 
@@ -45,7 +45,7 @@ The 12 stages (0–11) build incrementally: setup and Gemini check (0), DB/audit
 | 3 | Case import and review queue | AWAITING APPROVAL | 2026-12-22 | 2026-12-22 | | 5/5 |
 | 4 | AI recommendation service | NOT STARTED | | | | 0/6 |
 | 5 | Risk level, ranking, and Restricted cases | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 4/4 |
-| 6 | Review and decision workflow | NOT STARTED | | | | 0/8 |
+| 6 | Review and decision workflow | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 8/8 |
 | 7 | Recommendation panel and automation-bias features | NOT STARTED | | | | 0/5 |
 | 8 | Audit log screens, timeline, and export | NOT STARTED | | | | 0/6 |
 | 9 | Evaluation reports and synthetic dataset | NOT STARTED | | | | 0/5 |
@@ -122,14 +122,14 @@ Fill in **Commit** (message or hash), **Tests / checks run**, and **Result** whe
 
 | Task | Description | Status | Commit | Tests / checks run | Result | Notes |
 |---|---|---|---|---|---|---|
-| S6-T1 | Decision service | NOT STARTED | | | | |
-| S6-T2 | Reason rules | NOT STARTED | | | | |
-| S6-T3 | Confirmation step | NOT STARTED | | | | |
-| S6-T4 | Atomic save and audit | NOT STARTED | | | | |
-| S6-T5 | No bulk action | NOT STARTED | | | | |
-| S6-T6 | Read-only and reopen | NOT STARTED | | | | |
-| S6-T7 | Decide without AI | NOT STARTED | | | | |
-| S6-T8 | Timestamps for later reports | NOT STARTED | | | | |
+| S6-T1 | Decision service | DONE | `5be3859` | `test_ac13_no_automatic_decisions`, `test_ac14_confirm_step_accept_and_timestamps` | PASS — Reviewer only, no auto-decisions | |
+| S6-T2 | Reason rules | DONE | `5be3859` | `test_ac15_ac16_override_and_restricted_reason_rules` | PASS — 9 refused, 10 accepted, single field | |
+| S6-T3 | Confirmation step | DONE | `569877c` | `test_ac14_confirm_step_accept_and_timestamps` | PASS — two-step confirm, cancel saves nothing | |
+| S6-T4 | Atomic save and audit | DONE | `5be3859` | `test_ac26_audit_failure_rolls_back_decision` | PASS — audit failure rolls back decision & status | |
+| S6-T5 | No bulk action | DONE | `569877c` | `test_ac17_no_bulk_accept_or_approve_routes` | PASS — zero bulk routes exist | |
+| S6-T6 | Read-only and reopen | DONE | `569877c` | `test_ac18_read_only_and_admin_reopen` | PASS — read-only, Admin reopen with >=10 chars | Prior decisions preserved |
+| S6-T7 | Decide without AI | DONE | `5be3859` | `test_ac19_decide_without_ai` | PASS — `accepted_ai=NULL`, `is_override=0`, audit note | Reject still needs >=10 chars |
+| S6-T8 | Timestamps for later reports | DONE | `569877c` | `test_ac14_confirm_step_accept_and_timestamps` | PASS — `case_opened_at` & `decided_at` stored | |
 
 ### Stage 7: Recommendation panel and automation-bias features
 
@@ -245,14 +245,14 @@ Update a row when the requirement is implemented **and** verified. Status words:
 | FR-23 | System derives risk level from score | Must | 5 | DONE (verified) | `derive_risk_level()` + `test_ac10_custom_thresholds_for_derive_risk_level` |
 | FR-24 | Restricted case rule | Must | 5 | DONE (verified) | `app/review/rules.py`, `test_ac12_four_restricted_conditions_and_unrestricted_case` |
 | FR-25 | Visible Restricted marker | Should | 5 | DONE (verified) | `queue.html`, `detail.html`, `test_ac11_fr25_queue_ranking_and_restricted_markers` |
-| FR-26 | No final decision without a Reviewer action | Must | 6 | NOT STARTED | |
-| FR-27 | Accept or override the recommendation | Must | 6 | NOT STARTED | |
-| FR-28 | Override needs written reason (min 10 characters) | Must | 6 | NOT STARTED | |
-| FR-29 | Restricted decision needs justification (min 10 characters) | Must | 6 | NOT STARTED | |
-| FR-30 | Confirm before saving a decision | Should | 6 | NOT STARTED | |
-| FR-31 | No bulk accept or approve | Must | 6 | NOT STARTED | |
-| FR-32 | Decided case read-only; Administrator reopen | Should | 6 | NOT STARTED | |
-| FR-33 | Decide a case without AI recommendation | Must | 6 | NOT STARTED | |
+| FR-26 | No final decision without a Reviewer action | Must | 6 | DONE (verified) | `app/review/service.py`, `test_ac13_no_automatic_decisions` |
+| FR-27 | Accept or override the recommendation | Must | 6 | DONE (verified) | `test_ac14_*`, `test_ac15_ac16_*` |
+| FR-28 | Override needs written reason (min 10 characters) | Must | 6 | DONE (verified) | `test_ac15_ac16_override_and_restricted_reason_rules` |
+| FR-29 | Restricted decision needs justification (min 10 characters) | Must | 6 | DONE (verified) | `test_ac15_ac16_override_and_restricted_reason_rules` |
+| FR-30 | Confirm before saving a decision | Should | 6 | DONE (verified) | `app/templates/review/confirm.html`, `test_ac14_*` |
+| FR-31 | No bulk accept or approve | Must | 6 | DONE (verified) | `test_ac17_no_bulk_accept_or_approve_routes` |
+| FR-32 | Decided case read-only; Administrator reopen | Should | 6 | DONE (verified) | `test_ac18_read_only_and_admin_reopen` |
+| FR-33 | Decide a case without AI recommendation | Must | 6 | DONE (verified) | `test_ac19_decide_without_ai` |
 | FR-34 | Case info first; AI panel collapsed; open time recorded | Should | 7 | NOT STARTED | |
 | FR-35 | Separate sections: reasons for, reasons against, missing information | Must | 7 | NOT STARTED | |
 | FR-36 | Advisory notice on the AI panel | Must | 7 | NOT STARTED | |
@@ -308,20 +308,20 @@ Update a row when the requirement is implemented **and** verified. Status words:
 | AC-10 | Scores 39, 40, 69, 70 give Low, Medium, Medium, High; AI level ignored if different | 5 | DONE (verified) | `test_ac10_derive_risk_level_boundaries`, `test_ac10_custom_thresholds_for_derive_risk_level` |
 | AC-11 | Queue in descending risk score order | 5 | DONE (verified) | `test_ac11_fr25_queue_ranking_and_restricted_markers` |
 | AC-12 | Four Restricted conditions each detected; none needs no justification | 5 | DONE (verified) | `test_ac12_four_restricted_conditions_and_unrestricted_case` |
-| AC-13 | No case Decided without Reviewer action | 6 | NOT STARTED | |
-| AC-14 | Accept saves outcome equal to recommended action, not an override | 6 | NOT STARTED | |
-| AC-15 | Override reason: 9 characters refused, 10 accepted | 6 | NOT STARTED | |
-| AC-16 | Restricted case: empty or short justification refused | 6 | NOT STARTED | |
-| AC-17 | No route accepts or approves several cases at once | 6 | NOT STARTED | |
-| AC-18 | Decided is read-only; Administrator reopen with reason; short reason refused | 6 | NOT STARTED | |
-| AC-19 | AI unreachable: manual decision recorded without AI recommendation | 6 | NOT STARTED | |
+| AC-13 | No case Decided without Reviewer action | 6 | DONE (verified) | `test_ac13_no_automatic_decisions` |
+| AC-14 | Accept saves outcome equal to recommended action, not an override | 6 | DONE (verified) | `test_ac14_confirm_step_accept_and_timestamps` |
+| AC-15 | Override reason: 9 characters refused, 10 accepted | 6 | DONE (verified) | `test_ac15_ac16_override_and_restricted_reason_rules` |
+| AC-16 | Restricted case: empty or short justification refused | 6 | DONE (verified) | `test_ac15_ac16_override_and_restricted_reason_rules` |
+| AC-17 | No route accepts or approves several cases at once | 6 | DONE (verified) | `test_ac17_no_bulk_accept_or_approve_routes` |
+| AC-18 | Decided is read-only; Administrator reopen with reason; short reason refused | 6 | DONE (verified) | `test_ac18_read_only_and_admin_reopen` |
+| AC-19 | AI unreachable: manual decision recorded without AI recommendation | 6 | DONE (verified) | `test_ac19_decide_without_ai` |
 | AC-20 | Case info visible, panel collapsed; open time and elapsed time recorded | 7 | NOT STARTED | |
 | AC-21 | Panel has separate labelled sections, advisory notice, confidence label | 7 | NOT STARTED | |
 | AC-22 | Each audit event type writes exactly one complete entry | 8 | NOT STARTED | |
 | AC-23 | No way to edit or delete audit entries | 8 | NOT STARTED | |
 | AC-24 | Audit filters and CSV export match | 8 | NOT STARTED | |
 | AC-25 | Timeline shows import, recommendation, opened, decision in order | 8 | NOT STARTED | |
-| AC-26 | Audit write failure means decision is not saved | 6 | NOT STARTED | |
+| AC-26 | Audit write failure means decision is not saved | 6 | DONE (verified) | `test_ac26_audit_failure_rolls_back_decision` |
 | AC-27 | Summary: 3 overrides in 10 decisions gives 30%; agreement matches hand calculation | 9 | NOT STARTED | |
 | AC-28 | Injected instruction in case text cannot produce a decision | 4, 10 | NOT STARTED | |
 | AC-29 | API key not found in source, logs, pages | 10 | NOT STARTED | |
@@ -381,6 +381,7 @@ Add one row every time you run a meaningful check (test suite run, manual walkth
 | 2026-12-22 | Migration S6 | `.venv\Scripts\python.exe -m pytest -v` | 63 passed, 0 failed (12.36s) | Includes 3 new E2E tests in `tests/test_migration_integration.py` |
 | 2026-12-22 | Core S3 | `.venv\Scripts\python.exe -m pytest -q` | 69 passed, 0 failed (17.65s) | Added CSV importer, sample CSVs, queue/filter/detail routes, and `tests/test_cases.py` |
 | 2026-12-23 | Core S5 | `.venv\Scripts\python.exe -m pytest -q` | 72 passed, 0 failed (23.30s) | Added `app/review/rules.py`, Restricted badges, and `tests/test_risk_and_restricted.py` |
+| 2026-12-23 | Core S6 | `.venv\Scripts\python.exe -m pytest -q` | 79 passed, 0 failed (29.98s) | Added decision/reopen service & routes, confirmation page, and `tests/test_review_workflow.py` |
 
 ## 7. Issues Log
 
