@@ -1,0 +1,16 @@
+{
+  "risk_thresholds": {
+    "medium_min": 40,
+    "high_min": 70
+  },
+  "session_timeout_minutes": 30,
+  "min_password_length": 8,
+  "min_reason_length": 10,
+  "ai": {
+    "max_retries": 2,
+    "timeout_seconds": 30,
+    "temperature": 0.1,
+    "prompt_version": "v1"
+  },
+  "database_path": "leave_hitl.db"
+}
