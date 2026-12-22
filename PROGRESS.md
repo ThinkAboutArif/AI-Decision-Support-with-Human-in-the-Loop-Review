@@ -18,13 +18,13 @@ This file is the single record of the real state of the project. The agent updat
 | Project | AI Decision Support with Human-in-the-Loop Review (student leave requests) |
 | SRS version | 3.1 |
 | Current stage | Stage 0: Project setup and confirmations |
-| Current stage | Stage 0: Project setup and confirmations |
-| Current task | S0-T5: Gemini connection check (waiting on user .env + AI Studio limits) |
+| Current stage | Provider Migration Stage 2 (complete, awaiting approval) |
+| Current task | Migration Stage 2: Provider-independent interface and Groq integration |
 | Last updated | 2026-12-22 |
-| Overall status | BLOCKED |
-| Tasks done | 5 of 68 |
-| Waiting for the user? | Yes — create `.env` with `GEMINI_API_KEY` and share AI Studio free-tier RPM/RPD |
-| Next action | Run `scripts/check_gemini.py` once user configures `.env`, record limits, then finish Stage 0 Report |
+| Overall status | AWAITING APPROVAL |
+| Tasks done | 5 of 68 (+ Migration Stages 1–2 done) |
+| Waiting for the user? | Yes — review Migration Stage 2 report and approve Stage 3 (minimal DB/Audit/Auth/RBAC/CSRF + encrypted Admin AI Settings) |
+| Next action | After user approval, build Migration Stage 3 |
 
 ### System Summary and Stage Plan (S0-T1)
 
@@ -235,13 +235,13 @@ Update a row when the requirement is implemented **and** verified. Status words:
 | FR-12 | Case detail page | Must | 3 | NOT STARTED | |
 | FR-13 | Exactly one status per case | Must | 3 | NOT STARTED | |
 | FR-14 | Send each case to Gemini with a versioned prompt | Must | 4 | NOT STARTED | |
-| FR-15 | Recommendation contains all required fields | Must | 4 | NOT STARTED | |
-| FR-16 | Validate every AI response against the schema | Must | 4 | NOT STARTED | |
+| FR-15 | Recommendation contains all required fields | Must | 4 | PARTLY | `RECOMMENDATION_JSON_SCHEMA` + `validate_recommendation()` (`tests/test_ai_schema.py`); DB storage in later stage |
+| FR-16 | Validate every AI response against the schema | Must | 4 | PARTLY | `validate_recommendation()` rejects missing/extra/invalid fields & bad types (`tests/test_ai_schema.py`) |
 | FR-17 | Retry invalid response up to 2 times | Must | 4 | NOT STARTED | |
 | FR-18 | AI Unavailable on final failure, timeout, or error | Must | 4 | NOT STARTED | |
 | FR-19 | Store model, prompt version, time, raw response | Must | 4 | NOT STARTED | |
 | FR-20 | Request low-randomness output | Should | 4 | NOT STARTED | |
-| FR-21 | Send only needed case fields | Should | 4 | NOT STARTED | |
+| FR-21 | Send only needed case fields | Should | 4 | PARTLY | `build_prompt()` allowlist excludes `ground_truth_risk` (`test_fr21_nfr08_build_prompt_excludes_ground_truth_and_handles_braces`) |
 | FR-22 | Queue ordered by descending risk score | Must | 5 | NOT STARTED | |
 | FR-23 | System derives risk level from score | Must | 5 | NOT STARTED | |
 | FR-24 | Restricted case rule | Must | 5 | NOT STARTED | |
@@ -369,6 +369,8 @@ Add one row every time you run a meaningful check (test suite run, manual walkth
 | 2026-12-22 | S0-T5 | `.venv\Scripts\python.exe scripts\check_gemini.py` (without `.env`) | Exit 1 with clear message; no traceback, no secret printed | Waiting on user `.env` for live run |
 | 2026-12-22 | S0-T5 | `git grep -n "AIza"` | 0 matches (exit 1) | Confirm again after user creates `.env` |
 | 2026-12-22 | S0-T6 | `.venv\Scripts\python.exe -m pytest` | 7 passed, 0 failed (0.43s, using `pytest.ini`) | Stage 0 ready to close once S0-T5 runs live |
+| 2026-12-22 | Migration S2 | `.venv\Scripts\python.exe -m pytest` | 38 passed, 0 failed (5.53s) | Provider-independent `app/ai/`, strict schema, Groq & Gemini adapters verified offline |
+| 2026-12-22 | Migration S2 | `.venv\Scripts\python.exe scripts\check_provider.py groq` (no key) | Exit 1 with clear `GROQ_API_KEY is missing` message; no traceback | Live Groq probe ready once user adds `GROQ_API_KEY` |
 
 ## 7. Issues Log
 
@@ -423,6 +425,7 @@ Ask here whenever something is unclear. The user answers in the last column. Ite
 | D1 | 2026-12-22 | S0-T3 | Use Python 3.10.11 with `.venv` virtual environment (resolves TBD-03) and packages `Flask==3.1.3`, `pytest==8.4.2`, `python-dotenv==1.2.4`, `google-genai==1.75.0` | Installed system Python is 3.10.11; `google-genai` is Google's current official SDK | Pending |
 | D2 | 2026-12-22 | S0-T4 | Default `database_path` to `leave_hitl.db` in project root (ignored by `*.db`), default `ai.temperature` to `0.1`, default `GEMINI_MODEL` to `gemini-3.5-flash-lite` | Keeps `data/` for CSV files; low temperature matches FR-20; `gemini-2.5-flash` is deprecated and routes to `gemini-3.5-flash-lite` | Pending |
 | D3 | 2026-12-22 | S0-T5 | Use official `google-genai` SDK (`from google import genai`) with `HttpOptions(timeout=ai_timeout_seconds * 1000)` (ms) | Replaces legacy `google-generativeai` SDK; timeout unit verified directly in `types.HttpOptions.model_fields` | Pending |
+| D4 | 2026-12-22 | Migration S2 | Switch primary AI provider from Gemini to **Groq** (`openai/gpt-oss-20b`, `groq==1.7.0`) behind provider-independent `LLMProvider` ABC, keeping Gemini (`gemini-3.5-flash-lite`) as configurable backup. Use Groq strict `json_schema` outputs with `reasoning_effort="low"`, `reasoning_format="parsed"`, and `max_completion_tokens=1024`. | User-approved migration; keeps core app decoupled from provider SDKs; captures `x-ratelimit-*` headers via `with_raw_response`. | Approved (Stage 1) |
 
 ## 10. SRS Change Requests
 
@@ -438,9 +441,9 @@ Do not edit the SRS. List any proposed change here for the user to decide.
 |---|---|
 | Python version | 3.10.11 |
 | Flask version | 3.1.3 |
-| Other main packages | `pytest==8.4.2`, `python-dotenv==1.2.4`, `google-genai==1.75.0` (see `requirements.txt`) |
-| Gemini model | `gemini-3.5-flash-lite` (proposed default; pending live check & user confirmation in Q18) |
-| Gemini free-tier limits (per minute / per day) | Docs state limits are dynamic per project in Google AI Studio (`https://aistudio.google.com/rate-limit`). Reported community/doc figures for `gemini-3.5-flash-lite` are 15 RPM / 500 RPD (and `gemini-3.8-flash` 5 RPM / 20 RPD), to be verified by user in AI Studio. |
+| Other main packages | `pytest==8.4.2`, `python-dotenv==1.2.4`, `groq==1.7.0`, `google-genai==1.75.0` (see `requirements.txt`) |
+| Primary AI provider & model | Groq — `openai/gpt-oss-20b` (baseline free tier: ~10 RPM / 100 RPD / 8K TPM / 200K TPD; confirm in Groq Console) |
+| Backup AI provider & model | Google Gemini — `gemini-3.5-flash-lite` (docs show limits dynamically per project at `https://aistudio.google.com/rate-limit`) |
 | Operating system | Windows 10 / 11 |
 | Browsers tested | (pending Stage 2–11) |
 | Database file location | `leave_hitl.db` (project root, git-ignored; created in Stage 1) |
@@ -453,5 +456,6 @@ Keep this short and current: what is left, what is blocked, and what the user mu
 
 | Item | Type (remaining / blocked / needs user) | Detail |
 |---|---|---|
-| Stage 0 (S0-T5) | needs user / blocked | Create `.env` from `.env.example` with `GEMINI_API_KEY` (and confirm `GEMINI_MODEL` + RPM/RPD from Google AI Studio), then reply so S0-T5 can be run live and Stage 0 submitted for approval |
-| Stage 1 to Stage 11 | remaining | Not started |
+| Migration Stage 2 | awaiting approval | Review Migration Stage 2 (provider-independent `app/ai/`, Groq/Gemini adapters, schema, prompt v1, 38 passing tests) |
+| Migration Stages 3–6 | remaining | Stage 3: minimal DB/Audit/Auth/RBAC/CSRF + encrypted Admin AI Settings UI; Stage 4: failover service; Stage 5: SRS v3.2 update; Stage 6: full integration/security tests |
+| Stage 1 to Stage 11 (SRS) | remaining | Not started beyond Stage 0 setup and provider-independent `app/ai/` core |
