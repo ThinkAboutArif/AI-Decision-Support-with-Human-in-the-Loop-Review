@@ -17,13 +17,13 @@ This file is the single record of the real state of the project. The agent updat
 |---|---|
 | Project | AI Decision Support with Human-in-the-Loop Review (student leave requests) |
 | SRS version | 3.2 (v3.1 preserved untouched) |
-| Current stage | Provider Migration Stage 6 (complete, awaiting approval) |
-| Current task | Migration Stage 6: Final integration/security checks and migration report |
+| Current stage | Core Stage 3: Case import and review queue (AWAITING APPROVAL) |
+| Current task | S3-T1 to S3-T5 complete |
 | Last updated | 2026-12-22 |
 | Overall status | AWAITING APPROVAL |
-| Tasks done | Migration Stages 1–6 done (63/63 tests passing; SQL/secret checks clean; pushed to `origin/dev`) |
-| Waiting for the user? | Yes — approve Migration Stage 6 to close provider migration, then resume core app Stages 3/5/6/7/8/9 |
-| Next action | Review final Migration Stage 6 report and reply `Approved Migration Stage 6` |
+| Tasks done | Migration Stages 1–6 + Core Stage 3 done (69/69 tests passing; pushed to `origin/dev`) |
+| Waiting for the user? | Yes — review Core Stage 3 (`/cases`, `/cases/import`, `/cases/<id>`) and reply `Approved Stage 3` |
+| Next action | After approval, proceed to Core Stage 5 (risk ranking & Restricted cases UI) and Core Stage 6 (human decision workflow) |
 
 ### System Summary and Stage Plan (S0-T1)
 
@@ -42,7 +42,7 @@ The 12 stages (0–11) build incrementally: setup and Gemini check (0), DB/audit
 | 0 | Project setup and confirmations | BLOCKED | 2026-12-22 | | | 5/6 |
 | 1 | Database and audit core | NOT STARTED | | | | 0/5 |
 | 2 | Authentication, roles, and user management | NOT STARTED | | | | 0/6 |
-| 3 | Case import and review queue | NOT STARTED | | | | 0/5 |
+| 3 | Case import and review queue | AWAITING APPROVAL | 2026-12-22 | 2026-12-22 | | 5/5 |
 | 4 | AI recommendation service | NOT STARTED | | | | 0/6 |
 | 5 | Risk level, ranking, and Restricted cases | NOT STARTED | | | | 0/4 |
 | 6 | Review and decision workflow | NOT STARTED | | | | 0/8 |
@@ -92,11 +92,11 @@ Fill in **Commit** (message or hash), **Tests / checks run**, and **Result** whe
 
 | Task | Description | Status | Commit | Tests / checks run | Result | Notes |
 |---|---|---|---|---|---|---|
-| S3-T1 | CSV importer | NOT STARTED | | | | |
-| S3-T2 | Import screen | NOT STARTED | | | | |
-| S3-T3 | Sample files | NOT STARTED | | | | |
-| S3-T4 | Review queue and filters | NOT STARTED | | | | |
-| S3-T5 | Case detail page and statuses | NOT STARTED | | | | |
+| S3-T1 | CSV importer | DONE | `1ac382a` | `tests/test_cases.py` (`test_ac06_*`, `test_import_rejects_*`) | PASS — 10 valid / 2 rejected, duplicate/header/empty checks, audit logged | Inclusive `days_requested` (`end - start + 1`) |
+| S3-T2 | Import screen | DONE | `1950b4c` | `test_ac02_role_matrix_cases_routes`, `test_import_rejects_*` | PASS — Admin only, CSRF protected, row error table | |
+| S3-T3 | Sample files | DONE | `1ac382a` | `test_sample_csv_files_behave_as_documented` | PASS — `sample_valid.csv` (5/0), `sample_with_errors.csv` (1/4) | Synthetic only |
+| S3-T4 | Review queue and filters | DONE | `1950b4c` | `test_fr10_fr11_queue_columns_and_filters` | PASS — all columns, dash before AI, status & risk filters | Ordered by risk score desc (nulls last) |
+| S3-T5 | Case detail page and statuses | DONE | `1950b4c` | `test_fr12_fr13_case_detail_and_invalid_status_rejected` | PASS — full fields, `CaseStatus` enum, DB CHECK rejects bad status | |
 
 ### Stage 4: AI recommendation service
 
@@ -227,12 +227,12 @@ Update a row when the requirement is implemented **and** verified. Status words:
 | FR-05 | Session ends after inactivity | Should | 2 | DONE (verified) | `test_ac04_ac05_disabled_user_and_session_timeout` |
 | FR-06 | Administrator creates users, assigns roles, disables accounts | Must | 2 | PARTLY | `create_user` + `scripts/seed_admin.py` exist; user-management UI screen pending |
 | FR-07 | Disabled accounts cannot log in | Must | 2 | DONE (verified) | `test_ac04_ac05_disabled_user_and_session_timeout` |
-| FR-08 | Import leave requests from CSV | Must | 3 | NOT STARTED | |
-| FR-09 | Validate rows and report rejected rows | Must | 3 | NOT STARTED | |
-| FR-10 | Case list with required columns | Must | 3 | NOT STARTED | |
-| FR-11 | Filter list by status and risk level | Should | 3 | NOT STARTED | |
-| FR-12 | Case detail page | Must | 3 | NOT STARTED | |
-| FR-13 | Exactly one status per case | Must | 3 | NOT STARTED | |
+| FR-08 | Import leave requests from CSV | Must | 3 | DONE (verified) | `app/cases/importer.py`, `test_ac06_import_10_valid_and_2_invalid_rows` |
+| FR-09 | Validate rows and report rejected rows | Must | 3 | DONE (verified) | `test_ac06_*`, `test_import_rejects_*`, `test_sample_csv_files_*` |
+| FR-10 | Case list with required columns | Must | 3 | DONE (verified) | `app/cases/routes.py`, `test_fr10_fr11_queue_columns_and_filters` |
+| FR-11 | Filter list by status and risk level | Should | 3 | DONE (verified) | `test_fr10_fr11_queue_columns_and_filters` |
+| FR-12 | Case detail page | Must | 3 | DONE (verified) | `app/templates/cases/detail.html`, `test_fr12_fr13_case_detail_and_invalid_status_rejected` |
+| FR-13 | Exactly one status per case | Must | 3 | DONE (verified) | `CaseStatus` enum + SQLite `CHECK`, `test_fr12_fr13_case_detail_and_invalid_status_rejected` |
 | FR-14 | Send each case to configured LLM with a versioned prompt | Must | 4 | DONE (verified) | `AIService.process_case()` + `build_prompt()` (`tests/test_ai_failover.py`, `tests/test_ai_providers.py`) |
 | FR-15 | Recommendation contains all required fields | Must | 4 | DONE (verified) | `RECOMMENDATION_JSON_SCHEMA` + `validate_recommendation()` (`tests/test_ai_schema.py`, `test_ac07_ac09_ac10_*`) |
 | FR-16 | Validate every AI response against the schema | Must | 4 | DONE (verified) | `validate_recommendation()` enforced across primary and backup (`tests/test_ai_schema.py`, `test_both_providers_fail_*`) |
@@ -301,7 +301,7 @@ Update a row when the requirement is implemented **and** verified. Status words:
 | AC-03 | Salted hashes; no plain text | 2 | NOT STARTED | |
 | AC-04 | Session expires after inactivity | 2 | NOT STARTED | |
 | AC-05 | Disabled account cannot log in; failure is audited | 2 | NOT STARTED | |
-| AC-06 | Import: 10 valid, 2 invalid rows reported | 3 | NOT STARTED | |
+| AC-06 | Import: 10 valid, 2 invalid rows reported | 3 | DONE (verified) | `test_ac06_import_10_valid_and_2_invalid_rows` |
 | AC-07 | Stored recommendation has all eight valid fields | 4 | NOT STARTED | |
 | AC-08 | Three invalid responses give AI Unavailable, audit entry, manual review still possible | 4 | NOT STARTED | |
 | AC-09 | Recommendation record shows model, prompt version, time, raw response | 4 | NOT STARTED | |
@@ -379,6 +379,7 @@ Add one row every time you run a meaningful check (test suite run, manual walkth
 | 2026-12-22 | Migration S5 | Updated `README.md` and `MASTER_PROMPT.md` | PASS — aligned with Groq `openai/gpt-oss-120b` primary, Gemini `gemini-3.5-flash-lite` backup, `AI_ENCRYPTION_KEY`, and SRS v3.2 | Committed `38179b3`, `24bca14` |
 | 2026-12-22 | Migration S6 | Security & SQL audit (`git grep` on `app/`, `git ls-files .env *.db *.sqlite*`) | PASS — 0 tracked secrets/DBs, 0 real API keys in repo, 0 dynamic f-string SQL queries | NFR-04 and NFR-07 clean |
 | 2026-12-22 | Migration S6 | `.venv\Scripts\python.exe -m pytest -v` | 63 passed, 0 failed (12.36s) | Includes 3 new E2E tests in `tests/test_migration_integration.py` |
+| 2026-12-22 | Core S3 | `.venv\Scripts\python.exe -m pytest -q` | 69 passed, 0 failed (17.65s) | Added CSV importer, sample CSVs, queue/filter/detail routes, and `tests/test_cases.py` |
 
 ## 7. Issues Log
 
