@@ -1,0 +1,449 @@
+# PROGRESS LOG: AI Decision Support with Human-in-the-Loop Review
+
+This file is the single record of the real state of the project. The agent updates it after **every task** and after every stage. If this file and the code disagree, the file is wrong and must be fixed immediately.
+
+**Rules for updating this file (agent):**
+- Task status words: `NOT STARTED`, `IN PROGRESS`, `DONE`, `BLOCKED`.
+- Stage status words: `NOT STARTED`, `IN PROGRESS`, `AWAITING APPROVAL`, `APPROVED`, `BLOCKED`.
+- A task is `DONE` only after its verification passed. Write the evidence (test names, command, result).
+- Only the user can set a stage to `APPROVED`. Write the date only after the user says `Approved Stage N`.
+- Use dates in the form `YYYY-MM-DD`. Never delete old rows; add new rows.
+
+---
+
+## 1. Dashboard
+
+| Item | Value |
+|---|---|
+| Project | AI Decision Support with Human-in-the-Loop Review (student leave requests) |
+| SRS version | 3.1 |
+| Current stage | Stage 0: Project setup and confirmations |
+| Current task | S0-T3: Python environment and minimal app |
+| Last updated | 2026-12-22 |
+| Overall status | IN PROGRESS |
+| Tasks done | 2 of 68 |
+| Waiting for the user? | No |
+| Next action | Create virtual environment, requirements.txt, and minimal /health app |
+
+### System Summary and Stage Plan (S0-T1)
+
+This system is a locally hosted Flask + SQLite web application for reviewing synthetic student leave requests with Human-in-the-Loop (HITL) oversight.
+An Administrator imports CSV leave requests and manages Reviewer and Administrator accounts, while each case is sent to the Google Gemini API (free tier) for a structured, schema-validated JSON assessment.
+The system derives the risk level (Low/Medium/High) from the AI risk score using configured thresholds, ranks the review queue by descending risk score, and flags Restricted cases.
+To reduce automation bias, the case review page shows original case data first, keeps the AI recommendation panel collapsed until deliberately opened, separates reasons for/against/missing info, and displays advisory/confidence notices.
+No decision is ever made automatically: an authenticated Reviewer must explicitly accept or override (with no bulk actions), providing a written reason (>=10 chars) for overrides and Restricted cases, saved atomically with an append-only audit entry.
+Administrators can reopen decided cases (reason >=10 chars), filter/export audit logs, view case timelines, and review evaluation summaries (override rates, ground-truth agreement, review times).
+The 12 stages (0–11) build incrementally: setup and Gemini check (0), DB/audit core (1), auth/RBAC (2), import/queue (3), AI service (4), risk/Restricted rules (5), review workflow (6), bias-reduction UI (7), audit screens/export (8), reports/synthetic dataset (9), V&V testing (10), and hardening/delivery (11).
+
+## 2. Stage Tracker
+
+| Stage | Name | Status | Started | Finished | Approved by user | Tasks done |
+|---|---|---|---|---|---|---|
+| 0 | Project setup and confirmations | IN PROGRESS | 2026-12-22 | | | 2/6 |
+| 1 | Database and audit core | NOT STARTED | | | | 0/5 |
+| 2 | Authentication, roles, and user management | NOT STARTED | | | | 0/6 |
+| 3 | Case import and review queue | NOT STARTED | | | | 0/5 |
+| 4 | AI recommendation service | NOT STARTED | | | | 0/6 |
+| 5 | Risk level, ranking, and Restricted cases | NOT STARTED | | | | 0/4 |
+| 6 | Review and decision workflow | NOT STARTED | | | | 0/8 |
+| 7 | Recommendation panel and automation-bias features | NOT STARTED | | | | 0/5 |
+| 8 | Audit log screens, timeline, and export | NOT STARTED | | | | 0/6 |
+| 9 | Evaluation reports and synthetic dataset | NOT STARTED | | | | 0/5 |
+| 10 | V&V execution and robustness testing | NOT STARTED | | | | 0/7 |
+| 11 | Final hardening, documentation, and delivery | NOT STARTED | | | | 0/5 |
+
+## 3. Task Checklists
+
+Fill in **Commit** (message or hash), **Tests / checks run**, and **Result** when a task is finished.
+
+### Stage 0: Project setup and confirmations
+
+| Task | Description | Status | Commit | Tests / checks run | Result | Notes |
+|---|---|---|---|---|---|---|
+| S0-T1 | Read and confirm understanding | DONE | S0-T1 (initial commit with S0-T2) | Read full SRS v3.1 text (1,223 lines), all 9 diagrams, and MASTER_PROMPT.md | Summary and questions recorded in PROGRESS.md | Diagrams in `.docx` confirmed sufficient by user |
+| S0-T2 | Create repository and layout | DONE | S0-T2: Create repository layout and .gitignore | `git init`; `git check-ignore -v .env`, `app.db`, `.venv/`; `git status` | PASS — all three ignored; layout matches Section 1.5 | |
+| S0-T3 | Python environment and minimal app | IN PROGRESS | | | | |
+| S0-T4 | Configuration and secrets | NOT STARTED | | | | |
+| S0-T5 | Gemini connection check | NOT STARTED | | | | |
+| S0-T6 | Test and README skeleton | NOT STARTED | | | | |
+
+### Stage 1: Database and audit core
+
+| Task | Description | Status | Commit | Tests / checks run | Result | Notes |
+|---|---|---|---|---|---|---|
+| S1-T1 | Schema from the ERD | NOT STARTED | | | | |
+| S1-T2 | Database helper | NOT STARTED | | | | |
+| S1-T3 | Repositories | NOT STARTED | | | | |
+| S1-T4 | Audit logger core | NOT STARTED | | | | |
+| S1-T5 | Seed and sample helpers | NOT STARTED | | | | |
+
+### Stage 2: Authentication, roles, and user management
+
+| Task | Description | Status | Commit | Tests / checks run | Result | Notes |
+|---|---|---|---|---|---|---|
+| S2-T1 | Password handling | NOT STARTED | | | | |
+| S2-T2 | Login and logout | NOT STARTED | | | | |
+| S2-T3 | Roles and server-side checks | NOT STARTED | | | | |
+| S2-T4 | Session timeout | NOT STARTED | | | | |
+| S2-T5 | User management | NOT STARTED | | | | |
+| S2-T6 | Base layout | NOT STARTED | | | | |
+
+### Stage 3: Case import and review queue
+
+| Task | Description | Status | Commit | Tests / checks run | Result | Notes |
+|---|---|---|---|---|---|---|
+| S3-T1 | CSV importer | NOT STARTED | | | | |
+| S3-T2 | Import screen | NOT STARTED | | | | |
+| S3-T3 | Sample files | NOT STARTED | | | | |
+| S3-T4 | Review queue and filters | NOT STARTED | | | | |
+| S3-T5 | Case detail page and statuses | NOT STARTED | | | | |
+
+### Stage 4: AI recommendation service
+
+| Task | Description | Status | Commit | Tests / checks run | Result | Notes |
+|---|---|---|---|---|---|---|
+| S4-T1 | Response schema and validator | NOT STARTED | | | | |
+| S4-T2 | Prompt v1 | NOT STARTED | | | | |
+| S4-T3 | Gemini client and fake client | NOT STARTED | | | | |
+| S4-T4 | AI service logic | NOT STARTED | | | | |
+| S4-T5 | Processing queue and progress | NOT STARTED | | | | |
+| S4-T6 | Manual check with real Gemini | NOT STARTED | | | | |
+
+### Stage 5: Risk level, ranking, and Restricted cases
+
+| Task | Description | Status | Commit | Tests / checks run | Result | Notes |
+|---|---|---|---|---|---|---|
+| S5-T1 | Risk level derivation | NOT STARTED | | | | |
+| S5-T2 | Queue ranking | NOT STARTED | | | | |
+| S5-T3 | Restricted rule | NOT STARTED | | | | |
+| S5-T4 | Restricted marker | NOT STARTED | | | | |
+
+### Stage 6: Review and decision workflow
+
+| Task | Description | Status | Commit | Tests / checks run | Result | Notes |
+|---|---|---|---|---|---|---|
+| S6-T1 | Decision service | NOT STARTED | | | | |
+| S6-T2 | Reason rules | NOT STARTED | | | | |
+| S6-T3 | Confirmation step | NOT STARTED | | | | |
+| S6-T4 | Atomic save and audit | NOT STARTED | | | | |
+| S6-T5 | No bulk action | NOT STARTED | | | | |
+| S6-T6 | Read-only and reopen | NOT STARTED | | | | |
+| S6-T7 | Decide without AI | NOT STARTED | | | | |
+| S6-T8 | Timestamps for later reports | NOT STARTED | | | | |
+
+### Stage 7: Recommendation panel and automation-bias features
+
+| Task | Description | Status | Commit | Tests / checks run | Result | Notes |
+|---|---|---|---|---|---|---|
+| S7-T1 | Page order and collapsed panel | NOT STARTED | | | | |
+| S7-T2 | Panel sections | NOT STARTED | | | | |
+| S7-T3 | Notices | NOT STARTED | | | | |
+| S7-T4 | Time taken | NOT STARTED | | | | |
+| S7-T5 | Usability walkthrough prep | NOT STARTED | | | | |
+
+### Stage 8: Audit log screens, timeline, and export
+
+| Task | Description | Status | Commit | Tests / checks run | Result | Notes |
+|---|---|---|---|---|---|---|
+| S8-T1 | Event completeness | NOT STARTED | | | | |
+| S8-T2 | Append-only proof | NOT STARTED | | | | |
+| S8-T3 | Audit log screen | NOT STARTED | | | | |
+| S8-T4 | CSV export | NOT STARTED | | | | |
+| S8-T5 | Case timeline | NOT STARTED | | | | |
+| S8-T6 | Optional hash chain (user decides) | NOT STARTED | | | | |
+
+### Stage 9: Evaluation reports and synthetic dataset
+
+| Task | Description | Status | Commit | Tests / checks run | Result | Notes |
+|---|---|---|---|---|---|---|
+| S9-T1 | Summary page | NOT STARTED | | | | |
+| S9-T2 | Override analysis | NOT STARTED | | | | |
+| S9-T3 | Agreement with ground truth | NOT STARTED | | | | |
+| S9-T4 | Labelling rules (user approval) | NOT STARTED | | | | |
+| S9-T5 | Synthetic dataset | NOT STARTED | | | | |
+
+### Stage 10: V&V execution and robustness testing
+
+| Task | Description | Status | Commit | Tests / checks run | Result | Notes |
+|---|---|---|---|---|---|---|
+| S10-T1 | VV-01 Decision quality | NOT STARTED | | | | |
+| S10-T2 | VV-02 Repeatability | NOT STARTED | | | | |
+| S10-T3 | VV-05 Access control | NOT STARTED | | | | |
+| S10-T4 | VV-06 Auditability | NOT STARTED | | | | |
+| S10-T5 | VV-07 Robustness | NOT STARTED | | | | |
+| S10-T6 | Performance and key safety | NOT STARTED | | | | |
+| S10-T7 | Items that need people (VV-03, VV-04, VV-08, NFR-12) | NOT STARTED | | | | |
+
+### Stage 11: Final hardening, documentation, and delivery
+
+| Task | Description | Status | Commit | Tests / checks run | Result | Notes |
+|---|---|---|---|---|---|---|
+| S11-T1 | Requirement-by-requirement check | NOT STARTED | | | | |
+| S11-T2 | Security and cleanliness check | NOT STARTED | | | | |
+| S11-T3 | Fresh-start test | NOT STARTED | | | | |
+| S11-T4 | Demo data and demo script | NOT STARTED | | | | |
+| S11-T5 | Report and presentation inputs | NOT STARTED | | | | |
+
+## 4. Stage Reports
+
+Paste each Stage Report here when the stage reaches `AWAITING APPROVAL`, using the format in `MASTER_PROMPT.md` Section 1.7.
+
+- **Stage 0 report:** not written yet
+
+- **Stage 1 report:** not written yet
+
+- **Stage 2 report:** not written yet
+
+- **Stage 3 report:** not written yet
+
+- **Stage 4 report:** not written yet
+
+- **Stage 5 report:** not written yet
+
+- **Stage 6 report:** not written yet
+
+- **Stage 7 report:** not written yet
+
+- **Stage 8 report:** not written yet
+
+- **Stage 9 report:** not written yet
+
+- **Stage 10 report:** not written yet
+
+- **Stage 11 report:** not written yet
+
+## 5. Requirement Coverage
+
+Update a row when the requirement is implemented **and** verified. Status words: `NOT STARTED`, `IN PROGRESS`, `DONE (verified)`, `PARTLY`, `NOT IMPLEMENTED (reason)`. Evidence = test names, commands, or manual checks.
+
+### 5.1 Functional requirements (FR)
+
+| ID | Requirement | Priority | Stage | Status | Evidence |
+|---|---|---|---|---|---|
+| FR-01 | Login required before any page except login | Must | 2 | NOT STARTED | |
+| FR-02 | Exactly two roles: Reviewer and Administrator | Must | 2 | NOT STARTED | |
+| FR-03 | Passwords stored as salted hashes | Must | 2 | NOT STARTED | |
+| FR-04 | Reviewer denied Administrator functions | Must | 2 | NOT STARTED | |
+| FR-05 | Session ends after inactivity | Should | 2 | NOT STARTED | |
+| FR-06 | Administrator creates users, assigns roles, disables accounts | Must | 2 | NOT STARTED | |
+| FR-07 | Disabled accounts cannot log in | Must | 2 | NOT STARTED | |
+| FR-08 | Import leave requests from CSV | Must | 3 | NOT STARTED | |
+| FR-09 | Validate rows and report rejected rows | Must | 3 | NOT STARTED | |
+| FR-10 | Case list with required columns | Must | 3 | NOT STARTED | |
+| FR-11 | Filter list by status and risk level | Should | 3 | NOT STARTED | |
+| FR-12 | Case detail page | Must | 3 | NOT STARTED | |
+| FR-13 | Exactly one status per case | Must | 3 | NOT STARTED | |
+| FR-14 | Send each case to Gemini with a versioned prompt | Must | 4 | NOT STARTED | |
+| FR-15 | Recommendation contains all required fields | Must | 4 | NOT STARTED | |
+| FR-16 | Validate every AI response against the schema | Must | 4 | NOT STARTED | |
+| FR-17 | Retry invalid response up to 2 times | Must | 4 | NOT STARTED | |
+| FR-18 | AI Unavailable on final failure, timeout, or error | Must | 4 | NOT STARTED | |
+| FR-19 | Store model, prompt version, time, raw response | Must | 4 | NOT STARTED | |
+| FR-20 | Request low-randomness output | Should | 4 | NOT STARTED | |
+| FR-21 | Send only needed case fields | Should | 4 | NOT STARTED | |
+| FR-22 | Queue ordered by descending risk score | Must | 5 | NOT STARTED | |
+| FR-23 | System derives risk level from score | Must | 5 | NOT STARTED | |
+| FR-24 | Restricted case rule | Must | 5 | NOT STARTED | |
+| FR-25 | Visible Restricted marker | Should | 5 | NOT STARTED | |
+| FR-26 | No final decision without a Reviewer action | Must | 6 | NOT STARTED | |
+| FR-27 | Accept or override the recommendation | Must | 6 | NOT STARTED | |
+| FR-28 | Override needs written reason (min 10 characters) | Must | 6 | NOT STARTED | |
+| FR-29 | Restricted decision needs justification (min 10 characters) | Must | 6 | NOT STARTED | |
+| FR-30 | Confirm before saving a decision | Should | 6 | NOT STARTED | |
+| FR-31 | No bulk accept or approve | Must | 6 | NOT STARTED | |
+| FR-32 | Decided case read-only; Administrator reopen | Should | 6 | NOT STARTED | |
+| FR-33 | Decide a case without AI recommendation | Must | 6 | NOT STARTED | |
+| FR-34 | Case info first; AI panel collapsed; open time recorded | Should | 7 | NOT STARTED | |
+| FR-35 | Separate sections: reasons for, reasons against, missing information | Must | 7 | NOT STARTED | |
+| FR-36 | Advisory notice on the AI panel | Must | 7 | NOT STARTED | |
+| FR-37 | Confidence shown as the model's own estimate | Should | 7 | NOT STARTED | |
+| FR-38 | Record time between opening a case and deciding | Should | 7 | NOT STARTED | |
+| FR-39 | Audit entry for every listed event | Must | 1 to 8 | NOT STARTED | |
+| FR-40 | Audit entry has required fields | Must | 1, 8 | NOT STARTED | |
+| FR-41 | Audit log is append-only | Must | 1, 8 | NOT STARTED | |
+| FR-42 | View and filter audit log | Must | 8 | NOT STARTED | |
+| FR-43 | Export filtered audit log as CSV | Should | 8 | NOT STARTED | |
+| FR-44 | Case timeline from audit data | Must | 8 | NOT STARTED | |
+| FR-45 | Hash chain on audit entries (Could) | Could | 8 | NOT STARTED | |
+| FR-46 | Summary page: counts by status and outcome | Should | 9 | NOT STARTED | |
+| FR-47 | Override rate overall and by risk level, with reasons | Must | 9 | NOT STARTED | |
+| FR-48 | Agreement of AI risk level with ground truth | Must | 9 | NOT STARTED | |
+| FR-49 | Average time to decide | Should | 9 | NOT STARTED | |
+
+### 5.2 Non-functional requirements (NFR)
+
+| ID | Requirement | Priority | Stage | Status | Evidence |
+|---|---|---|---|---|---|
+| NFR-01 | Review queue loads within 2 seconds for 200 cases | Should | 10 | NOT STARTED | |
+| NFR-02 | Recommendation within 30 seconds, else failure | Should | 4, 10 | NOT STARTED | |
+| NFR-03 | Process queued cases one after another within the API rate limit; show progress | Should | 4 | NOT STARTED | |
+| NFR-04 | API key never in source, logs, or pages | Must | 0, 11 | NOT STARTED | |
+| NFR-05 | Role checks enforced on the server | Must | 2 and every stage | NOT STARTED | |
+| NFR-06 | Minimum password length 8 | Should | 2 | NOT STARTED | |
+| NFR-07 | Parameterized queries; escaped output | Must | 1 and every stage | NOT STARTED | |
+| NFR-08 | Case text treated as untrusted (prompt injection safeguards) | Should | 4, 10 | NOT STARTED | |
+| NFR-09 | Gemini failure does not stop other functions | Must | 4 | NOT STARTED | |
+| NFR-10 | Decision and audit entry saved in one transaction | Must | 6 | NOT STARTED | |
+| NFR-11 | Clear errors; no crash on bad input or AI output | Must | 3, 4 | NOT STARTED | |
+| NFR-12 | First-time Reviewer can decide without instructions (3 peers) | Should | 7, 10 | NOT STARTED | |
+| NFR-13 | Same section names on every case | Should | 7 | NOT STARTED | |
+| NFR-14 | Prompt, thresholds, timeouts kept in configuration | Should | 0, 1 | NOT STARTED | |
+| NFR-15 | Source code under version control | Should | 0 | DONE (verified) | `git init` completed; `.gitignore` verified with `git check-ignore -v` |
+| NFR-16 | Runs on Windows 10/11 and Chrome, Firefox, Edge | Should | 0, 11 | NOT STARTED | |
+| NFR-17 | Only synthetic data stored or sent to Gemini | Must | 0 and every stage | NOT STARTED | |
+
+### 5.3 Acceptance criteria (AC)
+
+| ID | Criterion (short) | Stage | Status | Test name / evidence |
+|---|---|---|---|---|
+| AC-01 | Login required; no data shown without session | 2 | NOT STARTED | |
+| AC-02 | Reviewer refused on Administrator pages, by menu or by address | 2 | NOT STARTED | |
+| AC-03 | Salted hashes; no plain text | 2 | NOT STARTED | |
+| AC-04 | Session expires after inactivity | 2 | NOT STARTED | |
+| AC-05 | Disabled account cannot log in; failure is audited | 2 | NOT STARTED | |
+| AC-06 | Import: 10 valid, 2 invalid rows reported | 3 | NOT STARTED | |
+| AC-07 | Stored recommendation has all eight valid fields | 4 | NOT STARTED | |
+| AC-08 | Three invalid responses give AI Unavailable, audit entry, manual review still possible | 4 | NOT STARTED | |
+| AC-09 | Recommendation record shows model, prompt version, time, raw response | 4 | NOT STARTED | |
+| AC-10 | Scores 39, 40, 69, 70 give Low, Medium, Medium, High; AI level ignored if different | 5 | NOT STARTED | |
+| AC-11 | Queue in descending risk score order | 5 | NOT STARTED | |
+| AC-12 | Four Restricted conditions each detected; none needs no justification | 5 | NOT STARTED | |
+| AC-13 | No case Decided without Reviewer action | 6 | NOT STARTED | |
+| AC-14 | Accept saves outcome equal to recommended action, not an override | 6 | NOT STARTED | |
+| AC-15 | Override reason: 9 characters refused, 10 accepted | 6 | NOT STARTED | |
+| AC-16 | Restricted case: empty or short justification refused | 6 | NOT STARTED | |
+| AC-17 | No route accepts or approves several cases at once | 6 | NOT STARTED | |
+| AC-18 | Decided is read-only; Administrator reopen with reason; short reason refused | 6 | NOT STARTED | |
+| AC-19 | AI unreachable: manual decision recorded without AI recommendation | 6 | NOT STARTED | |
+| AC-20 | Case info visible, panel collapsed; open time and elapsed time recorded | 7 | NOT STARTED | |
+| AC-21 | Panel has separate labelled sections, advisory notice, confidence label | 7 | NOT STARTED | |
+| AC-22 | Each audit event type writes exactly one complete entry | 8 | NOT STARTED | |
+| AC-23 | No way to edit or delete audit entries | 8 | NOT STARTED | |
+| AC-24 | Audit filters and CSV export match | 8 | NOT STARTED | |
+| AC-25 | Timeline shows import, recommendation, opened, decision in order | 8 | NOT STARTED | |
+| AC-26 | Audit write failure means decision is not saved | 6 | NOT STARTED | |
+| AC-27 | Summary: 3 overrides in 10 decisions gives 30%; agreement matches hand calculation | 9 | NOT STARTED | |
+| AC-28 | Injected instruction in case text cannot produce a decision | 4, 10 | NOT STARTED | |
+| AC-29 | API key not found in source, logs, pages | 10 | NOT STARTED | |
+| AC-30 | Queue loads in 2 seconds (200 cases); recommendation in 30 seconds | 10 | NOT STARTED | |
+| AC-31 | Three peer testers complete a decision without help | 7, 10 (needs peers) | NOT STARTED | |
+
+### 5.4 Verification and validation requirements (VV)
+
+| ID | Objective | Stage | Status | Result (real numbers) |
+|---|---|---|---|---|
+| VV-01 | Decision quality vs ground truth on 40 to 50 cases (High-risk recall at least 80%) | 10 (needs real Gemini) | NOT STARTED | |
+| VV-02 | Repeatability: 10 cases x 5 runs (same action in at least 90%) | 10 (needs real Gemini) | NOT STARTED | |
+| VV-03 | Override analysis (rate and reasons) | 10 (NEEDS USER) | NOT STARTED | |
+| VV-04 | Explanation usefulness rating by peers (mean at least 3.5) | 10 (NEEDS USER) | NOT STARTED | |
+| VV-05 | Access control matrix (100% of unauthorized attempts denied) | 2, 10 | NOT STARTED | |
+| VV-06 | End-to-end auditability for 10 decided cases (100%) | 10 | NOT STARTED | |
+| VV-07 | Robustness: invalid JSON, timeout, empty fields, injection text | 10 | NOT STARTED | |
+| VV-08 | Automation bias check with seeded wrong recommendations | 10 (NEEDS USER) | NOT STARTED | |
+
+### 5.5 Use cases (UC)
+
+| ID | Use case | Stage | Status | How it was checked |
+|---|---|---|---|---|
+| UC-01 | Log in | 2 | NOT STARTED | |
+| UC-02 | Manage user accounts | 2 | NOT STARTED | |
+| UC-03 | Import leave requests | 3 (step 7 in 4) | NOT STARTED | |
+| UC-04 | Generate AI recommendation | 4 | NOT STARTED | |
+| UC-05 | View review queue | 3, 5 | NOT STARTED | |
+| UC-06 | Review case and record decision | 6, 7 | NOT STARTED | |
+| UC-07 | Override AI recommendation | 6 | NOT STARTED | |
+| UC-08 | Decide without AI recommendation | 6 | NOT STARTED | |
+| UC-09 | View audit log and case timeline | 8 | NOT STARTED | |
+| UC-10 | Reopen decided case | 6 | NOT STARTED | |
+| UC-11 | View evaluation summary | 9 | NOT STARTED | |
+
+## 6. Verification and Test Log
+
+Add one row every time you run a meaningful check (test suite run, manual walkthrough, real Gemini check, performance measurement).
+
+| Date | Stage / Task | What was run (command or manual steps) | Result (passed, failed, numbers) | Follow-up |
+|---|---|---|---|---|
+| | | | | |
+
+## 7. Issues Log
+
+| # | Date | Stage / Task | Problem | Cause | Fix | Status (OPEN / FIXED) |
+|---|---|---|---|---|---|---|
+| 1 | | | | | | |
+
+## 8. Questions for the User and Blockers
+
+Ask here whenever something is unclear. The user answers in the last column. Items below are known open items from the SRS (Section 12) and questions that the plan already expects.
+
+| # | Raised in | Question or blocker | Needed by | User's answer | Status |
+|---|---|---|---|---|---|
+| Q1 | Stage 0 | TBD-02: Which Gemini model and which free-tier limits apply? (agent finds in documentation and records) | Stage 0 | | OPEN |
+| Q2 | Stage 0 | TBD-03: Which Python version is installed and will be used? | Stage 0 | | OPEN |
+| Q3 | Stage 2 | TBD-06: Confirm session timeout 30 minutes and minimum password length 8 | Stage 2 | | OPEN |
+| Q4 | Stage 3 | Days requested: count the end date (inclusive, end minus start plus 1)? Proposed: inclusive | Stage 3 | | OPEN |
+| Q5 | Stage 4 | TBD-10: Approve prompt v1 and the JSON schema | Stage 4 | | OPEN |
+| Q6 | Stage 5 | TBD-05: Thresholds 40 and 70 are initial; review after the first real run | Stage 10 | | OPEN |
+| Q7 | Stage 6 | FR-33: represent "decided without AI recommendation" as accepted_ai = NULL and is_override = false, plus a note in the audit details. Approve? | Stage 6 | | OPEN |
+| Q8 | Stage 8 | FR-39 lists "configuration change" but the SRS has no settings screen. How should this event be produced? | Stage 8 | | OPEN |
+| Q9 | Stage 8 | TBD-11: Implement the optional hash chain (FR-45)? | Stage 8 | | OPEN |
+| Q10 | Stage 9 | TBD-04: Approve the labelling rules before the synthetic dataset is created | Stage 9 | | OPEN |
+| Q11 | Stage 10 | TBD-09: Confirm V&V targets after the first baseline results | Stage 10 | | OPEN |
+| Q12 | Stage 10 | Who will act as Reviewer and peer testers for VV-03, VV-04, VV-08, and NFR-12? | Stage 10 | | OPEN |
+| Q13 | Stage 11 | TBD-07 and TBD-08: peer review record and instructor approval of the SRS | Stage 11 | | OPEN |
+| Q14 | Stage 11 | TBD-16: Dates for the demonstration, report, and presentation | Stage 11 | | OPEN |
+| Q15 | Stage 0 | ERD Figure 8 uses `AUDIT_ENTRY.actor_id` (nullable FK), while Section 7.1 says `actor` and FR-40 says user ID or `"system"`. Confirm storing nullable `actor_id` and displaying `"system"` when NULL. | Stage 1 | | OPEN |
+| Q16 | Stage 0 | Figure 2 and FR-32 send reopened cases to `Awaiting Review`. If a case was originally decided from `AI Unavailable` (no AI recommendation), should reopening return it to `Awaiting Review` or `AI Unavailable`? | Stage 6 | | OPEN |
+| Q17 | Stage 0 | Section 7.4 marks `ground_truth_risk` optional. Confirm CSV files may omit the column entirely (not just leave cells blank), and confirm storing `reasons_for`, `reasons_against`, and `missing_information` as JSON-encoded `TEXT` in SQLite. | Stage 1 / 3 | | OPEN |
+| Q18 | Stage 0 | Google's rate-limits docs no longer publish a single static global RPM/RPD table; exact free-tier quotas are shown per project in Google AI Studio (`aistudio.google.com/rate-limit`). Please share your active model and RPM/RPD shown in AI Studio, and place your `GEMINI_API_KEY` in `.env` for S0-T5. | Stage 0 | | OPEN |
+
+## 9. Decisions Log
+
+### 9.1 Decisions already fixed by the SRS (do not change)
+
+| Decision | Value |
+|---|---|
+| Task | Student leave requests |
+| Technology | Python, Flask, SQLite; Gemini API (free tier) |
+| Leave types | Medical, Family Emergency, Personal, Other |
+| Reason field | One text field for override reason and Restricted justification, minimum 10 characters |
+| Reopen | Administrator only, written reason of at least 10 characters, earlier decision stays visible in the timeline |
+| Risk thresholds (initial) | Low 0 to 39, Medium 40 to 69, High 70 to 100 |
+| Roles during testing | Developer acts as Administrator and Reviewer; peers act as Reviewers for VV-04, VV-08, NFR-12 |
+| Data | Synthetic only |
+
+### 9.2 New decisions made during development
+
+| # | Date | Stage / Task | Decision | Reason | User approved? |
+|---|---|---|---|---|---|
+| D1 | | | | | |
+
+## 10. SRS Change Requests
+
+Do not edit the SRS. List any proposed change here for the user to decide.
+
+| # | Date | SRS item | Proposed change | Reason | User decision |
+|---|---|---|---|---|---|
+| C1 | | | | | |
+
+## 11. Environment Record
+
+| Item | Value |
+|---|---|
+| Python version | (fill in Stage 0) |
+| Flask version | |
+| Other main packages | (see requirements.txt) |
+| Gemini model | (fill in Stage 0) |
+| Gemini free-tier limits (per minute / per day) | (fill in Stage 0, copy from the official documentation) |
+| Operating system | Windows 10 / 11 |
+| Browsers tested | |
+| Database file location | |
+| How to run the app | |
+| How to run the tests | |
+
+## 12. Remaining Work and Blockers (summary)
+
+Keep this short and current: what is left, what is blocked, and what the user must do next.
+
+| Item | Type (remaining / blocked / needs user) | Detail |
+|---|---|---|
+| All stages | remaining | Stage 0 to Stage 11 not started |
