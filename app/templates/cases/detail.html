@@ -3,7 +3,18 @@
 
 {% block content %}
 <div class="card">
-  <h2>Case {{ case['case_id'] }}</h2>
+  <h2>
+    Case {{ case['case_id'] }}
+    {% if is_restricted %}
+      <span class="badge-restricted">Restricted</span>
+    {% endif %}
+  </h2>
+  {% if is_restricted %}
+    <div class="alert alert-error">
+      <strong>Restricted case:</strong> A written justification (minimum 10 characters) is required for any decision.
+      ({{ restricted_reasons|join(', ') }})
+    </div>
+  {% endif %}
   <p><a href="{{ url_for('cases.queue_page') }}">&larr; Back to Review Queue</a></p>
 
   <table>

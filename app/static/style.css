@@ -178,6 +178,16 @@ select {
 .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
 .badge-err { background: var(--err-bg); color: var(--err-text); }
 .badge-neutral { background: #e2e8f0; color: #334155; }
+.badge-restricted {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--err-bg);
+  color: var(--err-text);
+  border: 1px solid #fecaca;
+}
 
 .muted {
   color: var(--muted);

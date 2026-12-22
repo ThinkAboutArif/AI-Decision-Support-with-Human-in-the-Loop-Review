@@ -44,6 +44,7 @@
           <th>Risk Level</th>
           <th>Risk Score</th>
           <th>Status</th>
+          <th>Restricted</th>
         </tr>
       </thead>
       <tbody>
@@ -56,6 +57,13 @@
             <td>{{ c['risk_level'] if c['risk_level'] is not none else '—' }}</td>
             <td>{{ c['risk_score'] if c['risk_score'] is not none else '—' }}</td>
             <td>{{ c['status'] }}</td>
+            <td>
+              {% if c['is_restricted'] %}
+                <span class="badge-restricted">Restricted</span>
+              {% else %}
+                —
+              {% endif %}
+            </td>
           </tr>
         {% endfor %}
       </tbody>

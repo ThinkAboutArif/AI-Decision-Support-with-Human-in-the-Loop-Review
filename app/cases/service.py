@@ -51,6 +51,8 @@ def list_cases(
             r.risk_score,
             r.risk_level,
             r.recommended_action,
+            r.confidence,
+            r.missing_information,
             r.provider_name,
             r.model_name
         FROM cases c

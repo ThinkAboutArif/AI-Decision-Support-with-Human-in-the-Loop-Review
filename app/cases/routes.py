@@ -14,6 +14,7 @@ from app.cases.service import (
     list_cases,
 )
 from app.db import get_db, transaction
+from app.review.rules import is_restricted, restricted_reasons
 from app.security import validate_csrf
 
 cases_bp = Blueprint("cases", __name__, url_prefix="/cases")
@@ -32,11 +33,16 @@ def queue_page():
         selected_risk = ""
 
     conn = get_db()
-    cases = list_cases(
+    rows = list_cases(
         conn,
         status=selected_status or None,
         risk_level=selected_risk or None,
     )
+    cases = []
+    for row in rows:
+        item = dict(row)
+        item["is_restricted"] = is_restricted(item) if item.get("risk_score") is not None else False
+        cases.append(item)
     counts = count_cases_by_status(conn)
     return render_template(
         "cases/queue.html",
@@ -100,8 +106,12 @@ def detail_page(case_id: str):
     if case is None:
         abort(404)
     recommendation = get_latest_recommendation(conn, case_id)
+    rec_dict = dict(recommendation) if recommendation is not None else None
+    reasons = restricted_reasons(rec_dict)
     return render_template(
         "cases/detail.html",
         case=case,
         recommendation=recommendation,
+        is_restricted=bool(reasons),
+        restricted_reasons=reasons,
     )
