@@ -17,13 +17,13 @@ This file is the single record of the real state of the project. The agent updat
 |---|---|
 | Project | AI Decision Support with Human-in-the-Loop Review (student leave requests) |
 | SRS version | 3.2 (v3.1 preserved untouched) |
-| Current stage | Core Stage 3: Case import and review queue (AWAITING APPROVAL) |
-| Current task | S3-T1 to S3-T5 complete |
-| Last updated | 2026-12-22 |
+| Current stage | Core Stage 5: Risk level, ranking, and Restricted cases (AWAITING APPROVAL) |
+| Current task | S5-T1 to S5-T4 complete |
+| Last updated | 2026-12-23 |
 | Overall status | AWAITING APPROVAL |
-| Tasks done | Migration Stages 1–6 + Core Stage 3 done (69/69 tests passing; pushed to `origin/dev`) |
-| Waiting for the user? | Yes — review Core Stage 3 (`/cases`, `/cases/import`, `/cases/<id>`) and reply `Approved Stage 3` |
-| Next action | After approval, proceed to Core Stage 5 (risk ranking & Restricted cases UI) and Core Stage 6 (human decision workflow) |
+| Tasks done | Migration Stages 1–6 + Core Stages 3 & 5 done (72/72 tests passing; pushed to `origin/dev`) |
+| Waiting for the user? | Yes — review Core Stage 5 and reply `Approved Stage 5` |
+| Next action | After approval, proceed to Core Stage 6 (human review & decision workflow) |
 
 ### System Summary and Stage Plan (S0-T1)
 
@@ -44,7 +44,7 @@ The 12 stages (0–11) build incrementally: setup and Gemini check (0), DB/audit
 | 2 | Authentication, roles, and user management | NOT STARTED | | | | 0/6 |
 | 3 | Case import and review queue | AWAITING APPROVAL | 2026-12-22 | 2026-12-22 | | 5/5 |
 | 4 | AI recommendation service | NOT STARTED | | | | 0/6 |
-| 5 | Risk level, ranking, and Restricted cases | NOT STARTED | | | | 0/4 |
+| 5 | Risk level, ranking, and Restricted cases | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 4/4 |
 | 6 | Review and decision workflow | NOT STARTED | | | | 0/8 |
 | 7 | Recommendation panel and automation-bias features | NOT STARTED | | | | 0/5 |
 | 8 | Audit log screens, timeline, and export | NOT STARTED | | | | 0/6 |
@@ -113,10 +113,10 @@ Fill in **Commit** (message or hash), **Tests / checks run**, and **Result** whe
 
 | Task | Description | Status | Commit | Tests / checks run | Result | Notes |
 |---|---|---|---|---|---|---|
-| S5-T1 | Risk level derivation | NOT STARTED | | | | |
-| S5-T2 | Queue ranking | NOT STARTED | | | | |
-| S5-T3 | Restricted rule | NOT STARTED | | | | |
-| S5-T4 | Restricted marker | NOT STARTED | | | | |
+| S5-T1 | Risk level derivation | DONE | `ba3020f` | `test_ac10_derive_risk_level_boundaries`, `test_ac10_custom_thresholds_for_derive_risk_level` | PASS — 39/40/69/70 & custom thresholds verified | |
+| S5-T2 | Queue ranking | DONE | `1ac382a` | `test_ac11_fr25_queue_ranking_and_restricted_markers` | PASS — descending risk score, unassessed last | |
+| S5-T3 | Restricted rule | DONE | `b718c0c` | `test_ac12_four_restricted_conditions_and_unrestricted_case` | PASS — all 4 FR-24 conditions & unrestricted case | Pure helper in `app/review/rules.py` |
+| S5-T4 | Restricted marker | DONE | `c576498` | `test_ac11_fr25_queue_ranking_and_restricted_markers` | PASS — badge shown on restricted cases only | Queue & detail views |
 
 ### Stage 6: Review and decision workflow
 
@@ -241,10 +241,10 @@ Update a row when the requirement is implemented **and** verified. Status words:
 | FR-19 | Store provider, model, prompt version, time, raw response | Must | 4 | DONE (verified) | `test_ac07_ac09_ac10_primary_success_stores_provider_model_and_overrides_bad_level` |
 | FR-20 | Request low-randomness output | Should | 4 | DONE (verified) | `temperature=0.1` from `config/settings.json` passed to `AIRequest` |
 | FR-21 | Send only needed case fields | Should | 4 | DONE (verified) | `build_prompt()` allowlist excludes `ground_truth_risk` (`test_fr21_nfr08_build_prompt_excludes_ground_truth_and_handles_braces`) |
-| FR-22 | Queue ordered by descending risk score | Must | 5 | NOT STARTED | |
-| FR-23 | System derives risk level from score | Must | 5 | DONE (verified) | `derive_risk_level()` ignores disagreeing AI `risk_level` (`test_ac10_derive_risk_level_boundaries`, `test_ac07_ac09_ac10_*`) |
-| FR-24 | Restricted case rule | Must | 5 | NOT STARTED | |
-| FR-25 | Visible Restricted marker | Should | 5 | NOT STARTED | |
+| FR-22 | Queue ordered by descending risk score | Must | 5 | DONE (verified) | `app/cases/service.py`, `test_ac11_fr25_queue_ranking_and_restricted_markers` |
+| FR-23 | System derives risk level from score | Must | 5 | DONE (verified) | `derive_risk_level()` + `test_ac10_custom_thresholds_for_derive_risk_level` |
+| FR-24 | Restricted case rule | Must | 5 | DONE (verified) | `app/review/rules.py`, `test_ac12_four_restricted_conditions_and_unrestricted_case` |
+| FR-25 | Visible Restricted marker | Should | 5 | DONE (verified) | `queue.html`, `detail.html`, `test_ac11_fr25_queue_ranking_and_restricted_markers` |
 | FR-26 | No final decision without a Reviewer action | Must | 6 | NOT STARTED | |
 | FR-27 | Accept or override the recommendation | Must | 6 | NOT STARTED | |
 | FR-28 | Override needs written reason (min 10 characters) | Must | 6 | NOT STARTED | |
@@ -305,9 +305,9 @@ Update a row when the requirement is implemented **and** verified. Status words:
 | AC-07 | Stored recommendation has all eight valid fields | 4 | NOT STARTED | |
 | AC-08 | Three invalid responses give AI Unavailable, audit entry, manual review still possible | 4 | NOT STARTED | |
 | AC-09 | Recommendation record shows model, prompt version, time, raw response | 4 | NOT STARTED | |
-| AC-10 | Scores 39, 40, 69, 70 give Low, Medium, Medium, High; AI level ignored if different | 5 | NOT STARTED | |
-| AC-11 | Queue in descending risk score order | 5 | NOT STARTED | |
-| AC-12 | Four Restricted conditions each detected; none needs no justification | 5 | NOT STARTED | |
+| AC-10 | Scores 39, 40, 69, 70 give Low, Medium, Medium, High; AI level ignored if different | 5 | DONE (verified) | `test_ac10_derive_risk_level_boundaries`, `test_ac10_custom_thresholds_for_derive_risk_level` |
+| AC-11 | Queue in descending risk score order | 5 | DONE (verified) | `test_ac11_fr25_queue_ranking_and_restricted_markers` |
+| AC-12 | Four Restricted conditions each detected; none needs no justification | 5 | DONE (verified) | `test_ac12_four_restricted_conditions_and_unrestricted_case` |
 | AC-13 | No case Decided without Reviewer action | 6 | NOT STARTED | |
 | AC-14 | Accept saves outcome equal to recommended action, not an override | 6 | NOT STARTED | |
 | AC-15 | Override reason: 9 characters refused, 10 accepted | 6 | NOT STARTED | |
@@ -380,6 +380,7 @@ Add one row every time you run a meaningful check (test suite run, manual walkth
 | 2026-12-22 | Migration S6 | Security & SQL audit (`git grep` on `app/`, `git ls-files .env *.db *.sqlite*`) | PASS — 0 tracked secrets/DBs, 0 real API keys in repo, 0 dynamic f-string SQL queries | NFR-04 and NFR-07 clean |
 | 2026-12-22 | Migration S6 | `.venv\Scripts\python.exe -m pytest -v` | 63 passed, 0 failed (12.36s) | Includes 3 new E2E tests in `tests/test_migration_integration.py` |
 | 2026-12-22 | Core S3 | `.venv\Scripts\python.exe -m pytest -q` | 69 passed, 0 failed (17.65s) | Added CSV importer, sample CSVs, queue/filter/detail routes, and `tests/test_cases.py` |
+| 2026-12-23 | Core S5 | `.venv\Scripts\python.exe -m pytest -q` | 72 passed, 0 failed (23.30s) | Added `app/review/rules.py`, Restricted badges, and `tests/test_risk_and_restricted.py` |
 
 ## 7. Issues Log
 
