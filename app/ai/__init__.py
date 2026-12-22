@@ -10,10 +10,13 @@ from app.ai.schema import (
     RECOMMENDATION_SCHEMA_NAME,
     validate_recommendation,
 )
+from app.ai.service import AIService, CaseProcessingResult, derive_risk_level
 
 __all__ = [
     "AIRequest",
     "AIResponse",
+    "AIService",
+    "CaseProcessingResult",
     "ErrorCategory",
     "FakeProvider",
     "LLMProvider",
@@ -23,6 +26,7 @@ __all__ = [
     "SUPPORTED_PROVIDERS",
     "build_prompt",
     "create_provider",
+    "derive_risk_level",
     "load_prompt_template",
     "redact_secret",
     "validate_recommendation",
