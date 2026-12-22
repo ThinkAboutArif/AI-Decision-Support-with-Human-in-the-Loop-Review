@@ -373,6 +373,7 @@ Add one row every time you run a meaningful check (test suite run, manual walkth
 | 2026-12-22 | Migration S2 | `.venv\Scripts\python.exe scripts\check_provider.py groq` (no key) | Exit 1 with clear `GROQ_API_KEY is missing` message; no traceback | Live Groq probe ready once user adds `GROQ_API_KEY` |
 | 2026-12-22 | Migration S3 | `.venv\Scripts\python.exe -m pytest` | 47 passed, 0 failed (10.43s) | DB/audit triggers, auth/RBAC/CSRF, Fernet encryption, Admin AI settings & redaction verified |
 | 2026-12-22 | Migration S3 | `.venv\Scripts\python.exe -m flask --app app routes` | 8 endpoints registered cleanly (`/`, `/login`, `/logout`, `/health`, `/admin/ai-settings*`, `static`) | Ready for Stage 4 |
+| 2026-12-22 | Migration S3 (live) | `.venv\Scripts\python.exe scripts\check_provider.py groq` (run by user) | PASS — `groq` / `openai/gpt-oss-120b`, `875 ms`, reply `OK`, limits: `100` RPD (`99` left), `8000` TPM (`7860` left) | Confirms live Groq connectivity & rate-limit header capture (S0-T5 equivalent) |
 
 ## 7. Issues Log
 
@@ -445,7 +446,7 @@ Do not edit the SRS. List any proposed change here for the user to decide.
 | Python version | 3.10.11 |
 | Flask version | 3.1.3 |
 | Other main packages | `pytest==8.4.2`, `python-dotenv==1.2.4`, `groq==1.7.0`, `google-genai==1.75.0`, `cryptography==51.0.1` (see `requirements.txt`) |
-| Primary AI provider & model | Groq — `openai/gpt-oss-20b` (baseline free tier: ~10 RPM / 100 RPD / 8K TPM / 200K TPD; confirm in Groq Console) |
+| Primary AI provider & model | Groq — `openai/gpt-oss-120b` (user `.env`; live verified: `100` RPD, `8000` TPM, `875 ms` latency; `openai/gpt-oss-20b` remains default fallback in code) |
 | Backup AI provider & model | Google Gemini — `gemini-3.5-flash-lite` (docs show limits dynamically per project at `https://aistudio.google.com/rate-limit`) |
 | Operating system | Windows 10 / 11 |
 | Browsers tested | (pending Stage 2–11) |
@@ -461,4 +462,4 @@ Keep this short and current: what is left, what is blocked, and what the user mu
 |---|---|---|
 | Migration Stage 3 | awaiting approval | Review Migration Stage 3 report (DB/audit, auth/RBAC/CSRF, Fernet encryption, Admin AI Settings UI, 47 passing tests) |
 | Migration Stages 4–6 | remaining | Stage 4: failover orchestrator service; Stage 5: SRS v3.2 update; Stage 6: full integration/security tests |
-| User setup (.env) | optional now / needed for live test | Add `GROQ_API_KEY`, `AI_ENCRYPTION_KEY`, `FLASK_SECRET_KEY` (and optional `GEMINI_API_KEY`) to `.env` |
+| User setup (.env) | done (Groq) | Live Groq probe verified (`openai/gpt-oss-120b`); Gemini backup key optional |
