@@ -16,15 +16,14 @@ This file is the single record of the real state of the project. The agent updat
 | Item | Value |
 |---|---|
 | Project | AI Decision Support with Human-in-the-Loop Review (student leave requests) |
-| SRS version | 3.1 |
-| Current stage | Stage 0: Project setup and confirmations |
-| Current stage | Provider Migration Stage 4 (complete, awaiting approval) |
-| Current task | Migration Stage 4: Backup provider failover and failure handling |
+| SRS version | 3.2 (v3.1 preserved untouched) |
+| Current stage | Provider Migration Stage 5 (complete, awaiting approval) |
+| Current task | Migration Stage 5: SRS v3.2, README.md, and MASTER_PROMPT.md alignment |
 | Last updated | 2026-12-22 |
 | Overall status | AWAITING APPROVAL |
-| Tasks done | Migration Stages 1–4 done (60/60 tests passing; pushed to GitHub `origin/dev`) |
-| Waiting for the user? | Yes — start a fresh conversation and approve Migration Stage 5 (SRS v3.2 + docs update) |
-| Next action | In new conversation: read `PROGRESS.md`, then execute Migration Stage 5 (SRS v3.2, README, MASTER_PROMPT alignment) |
+| Tasks done | Migration Stages 1–5 done (60/60 tests passing; SRS v3.2, README, MASTER_PROMPT aligned) |
+| Waiting for the user? | Yes — approve Migration Stage 5, then proceed to Migration Stage 6 (final integration/security checks & report) |
+| Next action | Review Migration Stage 5 docs (`SRS v3.2`, `README.md`, `MASTER_PROMPT.md`) and reply `Approved Migration Stage 5` |
 
 ### System Summary and Stage Plan (S0-T1)
 
@@ -376,6 +375,8 @@ Add one row every time you run a meaningful check (test suite run, manual walkth
 | 2026-12-22 | Migration S3 (live) | `.venv\Scripts\python.exe scripts\check_provider.py groq` (run by user) | PASS — `groq` / `openai/gpt-oss-120b`, `875 ms`, reply `OK`, limits: `100` RPD (`99` left), `8000` TPM (`7860` left) | Confirms live Groq connectivity & rate-limit header capture (S0-T5 equivalent) |
 | 2026-12-22 | Migration S4 | `git push -u origin dev` | PASS — pushed all 8 prior commits to GitHub `origin/dev` | Frequent commits & pushes enabled |
 | 2026-12-22 | Migration S4 | `.venv\Scripts\python.exe -m pytest` | 60 passed, 0 failed (10.92s) | Failover, daily quota no-retry, auth/invalid_model no-failover, risk derivation, schema consistency, prompt injection verified |
+| 2026-12-22 | Migration S5 | `build_srs_v32.py` + `word/media/` check + `gemini` text audit | PASS — 46/46 edits applied, all 9 diagrams preserved, 25 aligned provider mentions, `SRS v3.1` untouched | Committed `488e5d7` |
+| 2026-12-22 | Migration S5 | Updated `README.md` and `MASTER_PROMPT.md` | PASS — aligned with Groq `openai/gpt-oss-120b` primary, Gemini `gemini-3.5-flash-lite` backup, `AI_ENCRYPTION_KEY`, and SRS v3.2 | Committed `38179b3`, `24bca14` |
 
 ## 7. Issues Log
 
@@ -432,7 +433,8 @@ Ask here whenever something is unclear. The user answers in the last column. Ite
 | D3 | 2026-12-22 | S0-T5 | Use official `google-genai` SDK (`from google import genai`) with `HttpOptions(timeout=ai_timeout_seconds * 1000)` (ms) | Replaces legacy `google-generativeai` SDK; timeout unit verified directly in `types.HttpOptions.model_fields` | Pending |
 | D4 | 2026-12-22 | Migration S2 | Switch primary AI provider from Gemini to **Groq** (`openai/gpt-oss-20b`, `groq==1.7.0`) behind provider-independent `LLMProvider` ABC, keeping Gemini (`gemini-3.5-flash-lite`) as configurable backup. Use Groq strict `json_schema` outputs with `reasoning_effort="low"`, `reasoning_format="parsed"`, and `max_completion_tokens=1024`. | User-approved migration; keeps core app decoupled from provider SDKs; captures `x-ratelimit-*` headers via `with_raw_response`. | Approved (Stage 1) |
 | D5 | 2026-12-22 | Migration S3 | Encrypt DB-stored API keys with `cryptography.fernet.Fernet` (`cryptography==51.0.1`) using dedicated `AI_ENCRYPTION_KEY` in `.env` (separate from `FLASK_SECRET_KEY`). Use lightweight session HMAC CSRF token (no Flask-WTF dependency). Add `provider_name` column to `recommendations` and `ai_provider_configs` table. | Keeps semester project simple and dependency-light while meeting all credential security, RBAC, CSRF, and auditing requirements. | Approved |
-| D6 | 2026-12-22 | Migration S4 | Failover policy in `AIService`: retry temporary errors (`rate_limit`, `network`, `outage`, `timeout`) with capped backoff (max 10s, respects `retry-after`); do NOT retry `daily_quota` (fail over immediately); do NOT retry or fail over `auth`/`invalid_model` (surface to Admin); retry `invalid_response` up to 2 times without silent failover. Always derive `risk_level` on the server (`FR-23`) and store actual `provider_name` + `model_name`. | Matches Migration Section 5 & SRS FR-16/17/18/23/26 cleanly without unnecessary complexity. | Pending |
+| D6 | 2026-12-22 | Migration S4 | Failover policy in `AIService`: retry temporary errors (`rate_limit`, `network`, `outage`, `timeout`) with capped backoff (max 10s, respects `retry-after`); do NOT retry `daily_quota` (fail over immediately); do NOT retry or fail over `auth`/`invalid_model` (surface to Admin); retry `invalid_response` up to 2 times without silent failover. Always derive `risk_level` on the server (`FR-23`) and store actual `provider_name` + `model_name`. | Matches Migration Section 5 & SRS FR-16/17/18/23/26 cleanly without unnecessary complexity. | Approved |
+| D7 | 2026-12-22 | Migration S5 | Created `docs/SRS_AI_Decision_Support_HITL_v3.2_with_Diagrams.docx` directly from v3.1 (leaving v3.1 untouched) via `python-docx`, preserving all 9 embedded diagrams. Aligned `README.md` and `MASTER_PROMPT.md` to SRS v3.2 and the configurable Groq/Gemini provider architecture. | Keeps documentation, requirements, and implementation in sync with zero lost diagrams. | Pending |
 
 ## 10. SRS Change Requests
 
@@ -463,6 +465,6 @@ Keep this short and current: what is left, what is blocked, and what the user mu
 
 | Item | Type (remaining / blocked / needs user) | Detail |
 |---|---|---|
-| Migration Stage 4 | awaiting approval | Ready for fresh conversation — review Stage 4 (`app/ai/service.py`, `tests/test_ai_failover.py`, 60/60 tests passing, pushed to GitHub) |
-| Migration Stages 5–6 | remaining | Stage 5: SRS v3.2 `.docx` + `README.md` + `MASTER_PROMPT.md` alignment; Stage 6: full integration/security tests & final migration report |
+| Migration Stage 5 | awaiting approval | SRS v3.2 `.docx` (v3.1 preserved, 9 diagrams intact), `README.md`, and `MASTER_PROMPT.md` aligned and pushed to `origin/dev` |
+| Migration Stage 6 | remaining | Full integration/security tests & final migration report |
 | GitHub remote | connected | `origin` → `https://github.com/ThinkAboutArif/AI-Decision-Support-with-Human-in-the-Loop-Review.git` (branch `dev`) |
