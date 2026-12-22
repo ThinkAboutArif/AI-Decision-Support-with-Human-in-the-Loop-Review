@@ -12,7 +12,9 @@
       <span class="brand">Leave Request HITL Review</span>
       {% if g.user %}
         <a href="{{ url_for('auth.index') }}">Home</a>
+        <a href="{{ url_for('cases.queue_page') }}">Queue</a>
         {% if g.user.role == 'Administrator' %}
+          <a href="{{ url_for('cases.import_page') }}">Import Cases</a>
           <a href="{{ url_for('ai_settings.settings_page') }}">AI Settings</a>
         {% endif %}
       {% endif %}

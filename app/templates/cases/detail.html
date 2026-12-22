@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ case['case_id'] }} — Case Details{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Case {{ case['case_id'] }}</h2>
+  <p><a href="{{ url_for('cases.queue_page') }}">&larr; Back to Review Queue</a></p>
+
+  <table>
+    <tbody>
+      <tr><th>Case ID</th><td>{{ case['case_id'] }}</td></tr>
+      <tr><th>Student Reference</th><td>{{ case['student_reference'] }}</td></tr>
+      <tr><th>Leave Type</th><td>{{ case['leave_type'] }}</td></tr>
+      <tr><th>Start Date</th><td>{{ case['start_date'] }}</td></tr>
+      <tr><th>End Date</th><td>{{ case['end_date'] }}</td></tr>
+      <tr><th>Days Requested (inclusive)</th><td>{{ case['days_requested'] }}</td></tr>
+      <tr><th>Supporting Document Provided</th><td>{{ 'Yes' if case['supporting_document_provided'] else 'No' }}</td></tr>
+      <tr><th>Submission Date</th><td>{{ case['submission_date'] }}</td></tr>
+      <tr><th>Status</th><td><strong>{{ case['status'] }}</strong></td></tr>
+      <tr><th>Reason</th><td>{{ case['reason'] }}</td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

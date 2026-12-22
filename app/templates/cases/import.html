@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Import Cases — Leave Request Review{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Import Leave Requests (CSV)</h2>
+  <p class="muted">
+    Upload a UTF-8 CSV file with synthetic student leave requests only.
+    Required columns: <code>case_id</code>, <code>student_reference</code>, <code>leave_type</code>,
+    <code>start_date</code>, <code>end_date</code>, <code>reason</code>,
+    <code>supporting_document_provided</code>, <code>submission_date</code>.
+    Optional: <code>ground_truth_risk</code>.
+  </p>
+
+  <form method="post" action="{{ url_for('cases.import_page') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div style="margin-bottom: 0.75rem;">
+      <label for="csv_file">CSV File</label><br>
+      <input type="file" id="csv_file" name="csv_file" accept=".csv" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Import Cases</button>
+  </form>
+</div>
+
+{% if result is not none %}
+  <div class="card">
+    <h3>Import Result</h3>
+    <p>
+      Cases created: <strong>{{ result.created_count }}</strong> |
+      Rows rejected: <strong>{{ result.rejected_rows|length }}</strong>
+    </p>
+    {% if result.rejected_rows %}
+      <h4>Rejected Rows</h4>
+      <table>
+        <thead>
+          <tr>
+            <th>Row #</th>
+            <th>Case ID</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in result.rejected_rows %}
+            <tr>
+              <td>{{ row.row_number }}</td>
+              <td>{{ row.case_id or '—' }}</td>
+              <td>{{ row.reason }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+    <p><a href="{{ url_for('cases.queue_page') }}" class="btn btn-primary">View Review Queue</a></p>
+  </div>
+{% endif %}
+{% endblock %}

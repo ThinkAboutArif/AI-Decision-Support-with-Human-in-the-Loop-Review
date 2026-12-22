@@ -6,6 +6,7 @@ from flask import Flask
 
 from app.ai.settings_routes import ai_settings_bp
 from app.auth.routes import auth_bp
+from app.cases.routes import cases_bp
 from app.config import load_settings
 from app.db import register_db
 from app.security import register_csrf
@@ -26,6 +27,7 @@ def create_app(test_config: Optional[dict] = None) -> Flask:
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(ai_settings_bp)
+    app.register_blueprint(cases_bp)
 
     @app.get("/health")
     def health() -> tuple[str, int]:

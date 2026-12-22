@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Review Queue — Leave Request Review{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Review Queue</h2>
+  <p class="muted">
+    New: <strong>{{ counts['New'] }}</strong> |
+    AI Processing: <strong>{{ counts['AI Processing'] }}</strong> |
+    Awaiting Review: <strong>{{ counts['Awaiting Review'] }}</strong> |
+    AI Unavailable: <strong>{{ counts['AI Unavailable'] }}</strong> |
+    Decided: <strong>{{ counts['Decided'] }}</strong>
+  </p>
+
+  <form method="get" action="{{ url_for('cases.queue_page') }}" class="inline-form" style="margin-bottom: 1rem;">
+    <label for="status">Status:</label>
+    <select id="status" name="status">
+      <option value="">All</option>
+      {% for st in allowed_statuses %}
+        <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+      {% endfor %}
+    </select>
+
+    <label for="risk_level" style="margin-left: 0.75rem;">Risk Level:</label>
+    <select id="risk_level" name="risk_level">
+      <option value="">All</option>
+      {% for rl in allowed_risk_levels %}
+        <option value="{{ rl }}" {% if selected_risk == rl %}selected{% endif %}>{{ rl }}</option>
+      {% endfor %}
+    </select>
+
+    <button type="submit" class="btn btn-primary" style="margin-left: 0.5rem;">Filter</button>
+    <a href="{{ url_for('cases.queue_page') }}" class="btn btn-link">Clear</a>
+  </form>
+
+  {% if cases %}
+    <table>
+      <thead>
+        <tr>
+          <th>Case ID</th>
+          <th>Student Ref</th>
+          <th>Leave Type</th>
+          <th>Submission Date</th>
+          <th>Risk Level</th>
+          <th>Risk Score</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in cases %}
+          <tr>
+            <td><a href="{{ url_for('cases.detail_page', case_id=c['case_id']) }}">{{ c['case_id'] }}</a></td>
+            <td>{{ c['student_reference'] }}</td>
+            <td>{{ c['leave_type'] }}</td>
+            <td>{{ c['submission_date'] }}</td>
+            <td>{{ c['risk_level'] if c['risk_level'] is not none else '—' }}</td>
+            <td>{{ c['risk_score'] if c['risk_score'] is not none else '—' }}</td>
+            <td>{{ c['status'] }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">No cases found matching the selected filters.</p>
+  {% endif %}
+</div>
+{% endblock %}
