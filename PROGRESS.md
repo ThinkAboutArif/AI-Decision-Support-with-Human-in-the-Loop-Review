@@ -18,13 +18,13 @@ This file is the single record of the real state of the project. The agent updat
 | Project | AI Decision Support with Human-in-the-Loop Review (student leave requests) |
 | SRS version | 3.1 |
 | Current stage | Stage 0: Project setup and confirmations |
-| Current stage | Provider Migration Stage 3 (complete, awaiting approval) |
-| Current task | Migration Stage 3: Secure credential management and Admin AI Settings |
+| Current stage | Provider Migration Stage 4 (complete, awaiting approval) |
+| Current task | Migration Stage 4: Backup provider failover and failure handling |
 | Last updated | 2026-12-22 |
 | Overall status | AWAITING APPROVAL |
-| Tasks done | Migration Stages 1–3 done (+ SRS Stage 0 core, Stage 1 DB/audit core, partial Stage 2 auth) |
-| Waiting for the user? | Yes — review Migration Stage 3 report and approve Stage 4 (failover orchestrator) |
-| Next action | After approval, build Migration Stage 4 (`app/ai/service.py` failover, retries, backoff, risk derivation) |
+| Tasks done | Migration Stages 1–4 done (60/60 tests passing; pushed to GitHub `origin/dev`) |
+| Waiting for the user? | Yes — start a fresh conversation and approve Migration Stage 5 (SRS v3.2 + docs update) |
+| Next action | In new conversation: read `PROGRESS.md`, then execute Migration Stage 5 (SRS v3.2, README, MASTER_PROMPT alignment) |
 
 ### System Summary and Stage Plan (S0-T1)
 
@@ -234,16 +234,16 @@ Update a row when the requirement is implemented **and** verified. Status words:
 | FR-11 | Filter list by status and risk level | Should | 3 | NOT STARTED | |
 | FR-12 | Case detail page | Must | 3 | NOT STARTED | |
 | FR-13 | Exactly one status per case | Must | 3 | NOT STARTED | |
-| FR-14 | Send each case to Gemini with a versioned prompt | Must | 4 | NOT STARTED | |
-| FR-15 | Recommendation contains all required fields | Must | 4 | PARTLY | `RECOMMENDATION_JSON_SCHEMA` + `validate_recommendation()` (`tests/test_ai_schema.py`); DB storage in later stage |
-| FR-16 | Validate every AI response against the schema | Must | 4 | PARTLY | `validate_recommendation()` rejects missing/extra/invalid fields & bad types (`tests/test_ai_schema.py`) |
-| FR-17 | Retry invalid response up to 2 times | Must | 4 | NOT STARTED | |
-| FR-18 | AI Unavailable on final failure, timeout, or error | Must | 4 | NOT STARTED | |
-| FR-19 | Store model, prompt version, time, raw response | Must | 4 | NOT STARTED | |
-| FR-20 | Request low-randomness output | Should | 4 | NOT STARTED | |
-| FR-21 | Send only needed case fields | Should | 4 | PARTLY | `build_prompt()` allowlist excludes `ground_truth_risk` (`test_fr21_nfr08_build_prompt_excludes_ground_truth_and_handles_braces`) |
+| FR-14 | Send each case to configured LLM with a versioned prompt | Must | 4 | DONE (verified) | `AIService.process_case()` + `build_prompt()` (`tests/test_ai_failover.py`, `tests/test_ai_providers.py`) |
+| FR-15 | Recommendation contains all required fields | Must | 4 | DONE (verified) | `RECOMMENDATION_JSON_SCHEMA` + `validate_recommendation()` (`tests/test_ai_schema.py`, `test_ac07_ac09_ac10_*`) |
+| FR-16 | Validate every AI response against the schema | Must | 4 | DONE (verified) | `validate_recommendation()` enforced across primary and backup (`tests/test_ai_schema.py`, `test_both_providers_fail_*`) |
+| FR-17 | Retry invalid response up to 2 times | Must | 4 | DONE (verified) | `test_ac08_invalid_json_three_times_sets_ai_unavailable_without_failover` (3 total attempts) |
+| FR-18 | AI Unavailable on final failure, timeout, or error | Must | 4 | DONE (verified) | `test_ac08_*`, `test_auth_and_invalid_model_*`, `test_both_providers_fail_*` |
+| FR-19 | Store provider, model, prompt version, time, raw response | Must | 4 | DONE (verified) | `test_ac07_ac09_ac10_primary_success_stores_provider_model_and_overrides_bad_level` |
+| FR-20 | Request low-randomness output | Should | 4 | DONE (verified) | `temperature=0.1` from `config/settings.json` passed to `AIRequest` |
+| FR-21 | Send only needed case fields | Should | 4 | DONE (verified) | `build_prompt()` allowlist excludes `ground_truth_risk` (`test_fr21_nfr08_build_prompt_excludes_ground_truth_and_handles_braces`) |
 | FR-22 | Queue ordered by descending risk score | Must | 5 | NOT STARTED | |
-| FR-23 | System derives risk level from score | Must | 5 | NOT STARTED | |
+| FR-23 | System derives risk level from score | Must | 5 | DONE (verified) | `derive_risk_level()` ignores disagreeing AI `risk_level` (`test_ac10_derive_risk_level_boundaries`, `test_ac07_ac09_ac10_*`) |
 | FR-24 | Restricted case rule | Must | 5 | NOT STARTED | |
 | FR-25 | Visible Restricted marker | Should | 5 | NOT STARTED | |
 | FR-26 | No final decision without a Reviewer action | Must | 6 | NOT STARTED | |
@@ -374,6 +374,8 @@ Add one row every time you run a meaningful check (test suite run, manual walkth
 | 2026-12-22 | Migration S3 | `.venv\Scripts\python.exe -m pytest` | 47 passed, 0 failed (10.43s) | DB/audit triggers, auth/RBAC/CSRF, Fernet encryption, Admin AI settings & redaction verified |
 | 2026-12-22 | Migration S3 | `.venv\Scripts\python.exe -m flask --app app routes` | 8 endpoints registered cleanly (`/`, `/login`, `/logout`, `/health`, `/admin/ai-settings*`, `static`) | Ready for Stage 4 |
 | 2026-12-22 | Migration S3 (live) | `.venv\Scripts\python.exe scripts\check_provider.py groq` (run by user) | PASS — `groq` / `openai/gpt-oss-120b`, `875 ms`, reply `OK`, limits: `100` RPD (`99` left), `8000` TPM (`7860` left) | Confirms live Groq connectivity & rate-limit header capture (S0-T5 equivalent) |
+| 2026-12-22 | Migration S4 | `git push -u origin dev` | PASS — pushed all 8 prior commits to GitHub `origin/dev` | Frequent commits & pushes enabled |
+| 2026-12-22 | Migration S4 | `.venv\Scripts\python.exe -m pytest` | 60 passed, 0 failed (10.92s) | Failover, daily quota no-retry, auth/invalid_model no-failover, risk derivation, schema consistency, prompt injection verified |
 
 ## 7. Issues Log
 
@@ -429,7 +431,8 @@ Ask here whenever something is unclear. The user answers in the last column. Ite
 | D2 | 2026-12-22 | S0-T4 | Default `database_path` to `leave_hitl.db` in project root (ignored by `*.db`), default `ai.temperature` to `0.1`, default `GEMINI_MODEL` to `gemini-3.5-flash-lite` | Keeps `data/` for CSV files; low temperature matches FR-20; `gemini-2.5-flash` is deprecated and routes to `gemini-3.5-flash-lite` | Pending |
 | D3 | 2026-12-22 | S0-T5 | Use official `google-genai` SDK (`from google import genai`) with `HttpOptions(timeout=ai_timeout_seconds * 1000)` (ms) | Replaces legacy `google-generativeai` SDK; timeout unit verified directly in `types.HttpOptions.model_fields` | Pending |
 | D4 | 2026-12-22 | Migration S2 | Switch primary AI provider from Gemini to **Groq** (`openai/gpt-oss-20b`, `groq==1.7.0`) behind provider-independent `LLMProvider` ABC, keeping Gemini (`gemini-3.5-flash-lite`) as configurable backup. Use Groq strict `json_schema` outputs with `reasoning_effort="low"`, `reasoning_format="parsed"`, and `max_completion_tokens=1024`. | User-approved migration; keeps core app decoupled from provider SDKs; captures `x-ratelimit-*` headers via `with_raw_response`. | Approved (Stage 1) |
-| D5 | 2026-12-22 | Migration S3 | Encrypt DB-stored API keys with `cryptography.fernet.Fernet` (`cryptography==51.0.1`) using dedicated `AI_ENCRYPTION_KEY` in `.env` (separate from `FLASK_SECRET_KEY`). Use lightweight session HMAC CSRF token (no Flask-WTF dependency). Add `provider_name` column to `recommendations` and `ai_provider_configs` table. | Keeps semester project simple and dependency-light while meeting all credential security, RBAC, CSRF, and auditing requirements. | Pending |
+| D5 | 2026-12-22 | Migration S3 | Encrypt DB-stored API keys with `cryptography.fernet.Fernet` (`cryptography==51.0.1`) using dedicated `AI_ENCRYPTION_KEY` in `.env` (separate from `FLASK_SECRET_KEY`). Use lightweight session HMAC CSRF token (no Flask-WTF dependency). Add `provider_name` column to `recommendations` and `ai_provider_configs` table. | Keeps semester project simple and dependency-light while meeting all credential security, RBAC, CSRF, and auditing requirements. | Approved |
+| D6 | 2026-12-22 | Migration S4 | Failover policy in `AIService`: retry temporary errors (`rate_limit`, `network`, `outage`, `timeout`) with capped backoff (max 10s, respects `retry-after`); do NOT retry `daily_quota` (fail over immediately); do NOT retry or fail over `auth`/`invalid_model` (surface to Admin); retry `invalid_response` up to 2 times without silent failover. Always derive `risk_level` on the server (`FR-23`) and store actual `provider_name` + `model_name`. | Matches Migration Section 5 & SRS FR-16/17/18/23/26 cleanly without unnecessary complexity. | Pending |
 
 ## 10. SRS Change Requests
 
@@ -460,6 +463,6 @@ Keep this short and current: what is left, what is blocked, and what the user mu
 
 | Item | Type (remaining / blocked / needs user) | Detail |
 |---|---|---|
-| Migration Stage 3 | awaiting approval | Review Migration Stage 3 report (DB/audit, auth/RBAC/CSRF, Fernet encryption, Admin AI Settings UI, 47 passing tests) |
-| Migration Stages 4–6 | remaining | Stage 4: failover orchestrator service; Stage 5: SRS v3.2 update; Stage 6: full integration/security tests |
-| User setup (.env) | done (Groq) | Live Groq probe verified (`openai/gpt-oss-120b`); Gemini backup key optional |
+| Migration Stage 4 | awaiting approval | Ready for fresh conversation — review Stage 4 (`app/ai/service.py`, `tests/test_ai_failover.py`, 60/60 tests passing, pushed to GitHub) |
+| Migration Stages 5–6 | remaining | Stage 5: SRS v3.2 `.docx` + `README.md` + `MASTER_PROMPT.md` alignment; Stage 6: full integration/security tests & final migration report |
+| GitHub remote | connected | `origin` → `https://github.com/ThinkAboutArif/AI-Decision-Support-with-Human-in-the-Loop-Review.git` (branch `dev`) |
