@@ -18,12 +18,13 @@ This file is the single record of the real state of the project. The agent updat
 | Project | AI Decision Support with Human-in-the-Loop Review (student leave requests) |
 | SRS version | 3.1 |
 | Current stage | Stage 0: Project setup and confirmations |
-| Current task | S0-T5: Gemini connection check |
+| Current stage | Stage 0: Project setup and confirmations |
+| Current task | S0-T5: Gemini connection check (waiting on user .env + AI Studio limits) |
 | Last updated | 2026-12-22 |
-| Overall status | IN PROGRESS |
-| Tasks done | 4 of 68 |
-| Waiting for the user? | No |
-| Next action | Create scripts/check_gemini.py and record Gemini SDK/model documentation |
+| Overall status | BLOCKED |
+| Tasks done | 5 of 68 |
+| Waiting for the user? | Yes — create `.env` with `GEMINI_API_KEY` and share AI Studio free-tier RPM/RPD |
+| Next action | Run `scripts/check_gemini.py` once user configures `.env`, record limits, then finish Stage 0 Report |
 
 ### System Summary and Stage Plan (S0-T1)
 
@@ -39,7 +40,7 @@ The 12 stages (0–11) build incrementally: setup and Gemini check (0), DB/audit
 
 | Stage | Name | Status | Started | Finished | Approved by user | Tasks done |
 |---|---|---|---|---|---|---|
-| 0 | Project setup and confirmations | IN PROGRESS | 2026-12-22 | | | 4/6 |
+| 0 | Project setup and confirmations | BLOCKED | 2026-12-22 | | | 5/6 |
 | 1 | Database and audit core | NOT STARTED | | | | 0/5 |
 | 2 | Authentication, roles, and user management | NOT STARTED | | | | 0/6 |
 | 3 | Case import and review queue | NOT STARTED | | | | 0/5 |
@@ -64,8 +65,8 @@ Fill in **Commit** (message or hash), **Tests / checks run**, and **Result** whe
 | S0-T2 | Create repository and layout | DONE | S0-T2: Create repository layout and .gitignore | `git init`; `git check-ignore -v .env`, `app.db`, `.venv/`; `git status` | PASS — all three ignored; layout matches Section 1.5 | |
 | S0-T3 | Python environment and minimal app | DONE | S0-T3: Set up venv, Flask, and /health smoke test | `.venv\Scripts\python.exe -m pytest -v` | PASS — 1 passed in 0.48s (`test_health_returns_ok`) | Python 3.10.11, Flask 3.1.3, pytest 8.4.2, python-dotenv 1.2.4, google-genai 1.75.0 |
 | S0-T4 | Configuration and secrets | DONE | S0-T4: Add .env.example, settings.json, app/config.py, and tests | `.venv\Scripts\python.exe -m pytest -v` | PASS — 7 passed in 0.46s (`tests/test_config.py`, `tests/test_health.py`) | Secrets excluded from `repr()`; `require_gemini_api_key()` raises clear `ConfigError` |
-| S0-T5 | Gemini connection check | IN PROGRESS | | | | |
-| S0-T6 | Test and README skeleton | NOT STARTED | | | | |
+| S0-T5 | Gemini connection check | BLOCKED | S0-T5: Add check_gemini.py connectivity script (live run pending .env) | `.venv\Scripts\python.exe scripts\check_gemini.py` (no `.env`); `git grep -n "AIza"` | Missing-key path PASS (clean message, exit 1); `AIza` grep: 0 matches. Live Gemini call pending user `.env`. | Waiting for user to set `GEMINI_API_KEY` in `.env` and confirm free-tier RPM/RPD from AI Studio (Q18) |
+| S0-T6 | Test and README skeleton | DONE | S0-T6: Add pytest.ini and README.md setup guide | `.venv\Scripts\python.exe -m pytest` | PASS — 7 passed in 0.43s | README documents PowerShell setup, run, test, and Gemini check |
 
 ### Stage 1: Database and audit core
 
@@ -365,6 +366,9 @@ Add one row every time you run a meaningful check (test suite run, manual walkth
 |---|---|---|---|---|
 | 2026-12-22 | S0-T3 | `.venv\Scripts\python.exe -m pytest -v` | 1 passed, 0 failed (`test_health_returns_ok`) | Proceed to S0-T4 |
 | 2026-12-22 | S0-T4 | `.venv\Scripts\python.exe -m pytest -v` | 7 passed, 0 failed (6 config + 1 health) | Proceed to S0-T5 |
+| 2026-12-22 | S0-T5 | `.venv\Scripts\python.exe scripts\check_gemini.py` (without `.env`) | Exit 1 with clear message; no traceback, no secret printed | Waiting on user `.env` for live run |
+| 2026-12-22 | S0-T5 | `git grep -n "AIza"` | 0 matches (exit 1) | Confirm again after user creates `.env` |
+| 2026-12-22 | S0-T6 | `.venv\Scripts\python.exe -m pytest` | 7 passed, 0 failed (0.43s, using `pytest.ini`) | Stage 0 ready to close once S0-T5 runs live |
 
 ## 7. Issues Log
 
@@ -418,6 +422,7 @@ Ask here whenever something is unclear. The user answers in the last column. Ite
 |---|---|---|---|---|---|
 | D1 | 2026-12-22 | S0-T3 | Use Python 3.10.11 with `.venv` virtual environment (resolves TBD-03) and packages `Flask==3.1.3`, `pytest==8.4.2`, `python-dotenv==1.2.4`, `google-genai==1.75.0` | Installed system Python is 3.10.11; `google-genai` is Google's current official SDK | Pending |
 | D2 | 2026-12-22 | S0-T4 | Default `database_path` to `leave_hitl.db` in project root (ignored by `*.db`), default `ai.temperature` to `0.1`, default `GEMINI_MODEL` to `gemini-3.5-flash-lite` | Keeps `data/` for CSV files; low temperature matches FR-20; `gemini-2.5-flash` is deprecated and routes to `gemini-3.5-flash-lite` | Pending |
+| D3 | 2026-12-22 | S0-T5 | Use official `google-genai` SDK (`from google import genai`) with `HttpOptions(timeout=ai_timeout_seconds * 1000)` (ms) | Replaces legacy `google-generativeai` SDK; timeout unit verified directly in `types.HttpOptions.model_fields` | Pending |
 
 ## 10. SRS Change Requests
 
@@ -434,13 +439,13 @@ Do not edit the SRS. List any proposed change here for the user to decide.
 | Python version | 3.10.11 |
 | Flask version | 3.1.3 |
 | Other main packages | `pytest==8.4.2`, `python-dotenv==1.2.4`, `google-genai==1.75.0` (see `requirements.txt`) |
-| Gemini model | (fill in Stage 0) |
-| Gemini free-tier limits (per minute / per day) | (fill in Stage 0, copy from the official documentation) |
+| Gemini model | `gemini-3.5-flash-lite` (proposed default; pending live check & user confirmation in Q18) |
+| Gemini free-tier limits (per minute / per day) | Docs state limits are dynamic per project in Google AI Studio (`https://aistudio.google.com/rate-limit`). Reported community/doc figures for `gemini-3.5-flash-lite` are 15 RPM / 500 RPD (and `gemini-3.8-flash` 5 RPM / 20 RPD), to be verified by user in AI Studio. |
 | Operating system | Windows 10 / 11 |
-| Browsers tested | |
-| Database file location | |
-| How to run the app | |
-| How to run the tests | |
+| Browsers tested | (pending Stage 2–11) |
+| Database file location | `leave_hitl.db` (project root, git-ignored; created in Stage 1) |
+| How to run the app | `.\.venv\Scripts\python.exe -m flask --app app run` |
+| How to run the tests | `.\.venv\Scripts\python.exe -m pytest` |
 
 ## 12. Remaining Work and Blockers (summary)
 
@@ -448,4 +453,5 @@ Keep this short and current: what is left, what is blocked, and what the user mu
 
 | Item | Type (remaining / blocked / needs user) | Detail |
 |---|---|---|
-| All stages | remaining | Stage 0 to Stage 11 not started |
+| Stage 0 (S0-T5) | needs user / blocked | Create `.env` from `.env.example` with `GEMINI_API_KEY` (and confirm `GEMINI_MODEL` + RPM/RPD from Google AI Studio), then reply so S0-T5 can be run live and Stage 0 submitted for approval |
+| Stage 1 to Stage 11 | remaining | Not started |
