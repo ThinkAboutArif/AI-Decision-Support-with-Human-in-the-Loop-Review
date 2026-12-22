@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Leave Request Review{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <div>
+      <span class="brand">Leave Request HITL Review</span>
+      {% if g.user %}
+        <a href="{{ url_for('auth.index') }}">Home</a>
+        {% if g.user.role == 'Administrator' %}
+          <a href="{{ url_for('ai_settings.settings_page') }}">AI Settings</a>
+        {% endif %}
+      {% endif %}
+    </div>
+    {% if g.user %}
+      <div class="nav-right">
+        <span>{{ g.user.username }} ({{ g.user.role }})</span>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-link">Log out</button>
+        </form>
+      </div>
+    {% endif %}
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

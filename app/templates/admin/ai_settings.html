@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}AI Provider Settings{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>AI Provider Settings</h2>
+  <p class="muted">
+    Configure the primary and backup LLM providers without changing source code.
+    API keys are encrypted at rest in SQLite using <code>AI_ENCRYPTION_KEY</code> from <code>.env</code> and are never displayed again after saving.
+    Only send synthetic student leave requests to external AI providers.
+  </p>
+  {% if not has_encryption_key %}
+    <div class="alert alert-warning">
+      <strong>AI_ENCRYPTION_KEY is not set in <code>.env</code>.</strong>
+      You can still view settings or use keys from <code>.env</code>, but saving a new encrypted key here requires setting <code>AI_ENCRYPTION_KEY</code> first.
+    </div>
+  {% endif %}
+</div>
+
+{% for p in providers %}
+<div class="card">
+  <div class="provider-header">
+    <div>
+      <h3 style="display:inline; margin-right:0.5rem;">{{ p.display_name }}</h3>
+      <span class="badge {% if p.role == 'primary' %}badge-ok{% elif p.role == 'backup' %}badge-warn{% else %}badge-neutral{% endif %}">
+        {{ p.role }}
+      </span>
+      {% if p.supports_strict_json_schema %}
+        <span class="badge badge-neutral">Strict JSON Schema</span>
+      {% endif %}
+    </div>
+    <div>
+      <span class="badge {% if p.last_status == 'ok' %}badge-ok{% elif p.last_status == 'unknown' %}badge-neutral{% else %}badge-err{% endif %}">
+        Status: {{ p.last_status }}
+      </span>
+    </div>
+  </div>
+
+  <form method="post" action="{{ url_for('ai_settings.save_settings') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="provider_name" value="{{ p.provider_name }}">
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="role-{{ p.provider_name }}">Role</label>
+        <select id="role-{{ p.provider_name }}" name="role">
+          {% for role_option in allowed_roles %}
+            <option value="{{ role_option }}" {% if p.role == role_option %}selected{% endif %}>
+              {{ role_option|capitalize }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="model-{{ p.provider_name }}">Model</label>
+        <input
+          id="model-{{ p.provider_name }}"
+          name="model_name"
+          type="text"
+          value="{{ p.model_name }}"
+          list="models-{{ p.provider_name }}"
+          required
+        >
+        <datalist id="models-{{ p.provider_name }}">
+          {% for m in p.suggested_models %}
+            <option value="{{ m }}"></option>
+          {% endfor %}
+        </datalist>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="key-{{ p.provider_name }}">
+        API Key <span class="muted">({{ p.masked_key }} — leave blank to keep current key)</span>
+      </label>
+      <input
+        id="key-{{ p.provider_name }}"
+        name="api_key"
+        type="password"
+        autocomplete="new-password"
+        placeholder="Enter new API key to add or replace"
+      >
+    </div>
+
+    <div class="actions-row">
+      <button type="submit" class="btn btn-primary">Save Configuration</button>
+    </div>
+  </form>
+
+  <form method="post" action="{{ url_for('ai_settings.test_connection') }}" style="margin-top:0.6rem;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="provider_name" value="{{ p.provider_name }}">
+    <button type="submit" class="btn btn-secondary">Test Connection</button>
+  </form>
+
+  <table class="meta-table">
+    <tbody>
+      <tr>
+        <th style="width:220px;">Credential source</th>
+        <td>{{ p.key_source }}{% if p.key_source == 'environment' %} (<code>{{ p.env_key_name }}</code>){% endif %}</td>
+      </tr>
+      <tr>
+        <th>Last checked (UTC)</th>
+        <td>{{ p.last_checked_at or "Never" }}</td>
+      </tr>
+      {% if p.last_error_message %}
+      <tr>
+        <th>Last error ({{ p.last_error_category }})</th>
+        <td style="color:#991b1b;">{{ p.last_error_message }}</td>
+      </tr>
+      {% endif %}
+      {% if p.last_rate_limits %}
+      <tr>
+        <th>Latest rate-limit headers</th>
+        <td>
+          {% for k, v in p.last_rate_limits.items() %}
+            <div><code>{{ k }}</code>: {{ v }}</div>
+          {% endfor %}
+        </td>
+      </tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+{% endfor %}
+{% endblock %}

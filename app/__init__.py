@@ -4,7 +4,11 @@ from typing import Optional
 
 from flask import Flask
 
+from app.ai.settings_routes import ai_settings_bp
+from app.auth.routes import auth_bp
 from app.config import load_settings
+from app.db import register_db
+from app.security import register_csrf
 
 
 def create_app(test_config: Optional[dict] = None) -> Flask:
@@ -16,6 +20,12 @@ def create_app(test_config: Optional[dict] = None) -> Flask:
 
     if test_config:
         app.config.update(test_config)
+
+    register_db(app)
+    register_csrf(app)
+
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(ai_settings_bp)
 
     @app.get("/health")
     def health() -> tuple[str, int]:

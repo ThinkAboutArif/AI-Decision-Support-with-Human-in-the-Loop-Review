@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Log in — Leave Request Review{% endblock %}
+
+{% block content %}
+<div class="card card-narrow">
+  <h2>Sign in</h2>
+  <p class="muted">Synthetic student leave request review system (internal use only).</p>
+  <form method="post" action="{{ url_for('auth.login') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-group">
+      <label for="username">Username</label>
+      <input id="username" name="username" type="text" autocomplete="username" required>
+    </div>
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Log in</button>
+  </form>
+</div>
+{% endblock %}

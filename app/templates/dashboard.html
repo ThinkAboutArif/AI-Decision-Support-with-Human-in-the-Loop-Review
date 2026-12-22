@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Home — Leave Request Review{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Welcome, {{ g.user.username }}</h2>
+  <p class="muted">Signed in as <strong>{{ g.user.role }}</strong>. All recommendations are advisory; a human reviewer always makes the final decision.</p>
+  {% if g.user.role == 'Administrator' %}
+    <p><a href="{{ url_for('ai_settings.settings_page') }}" class="btn btn-primary">Manage AI Provider Settings</a></p>
+  {% else %}
+    <p class="muted">Case import and AI provider settings are restricted to Administrators. The review queue will appear here in the next stage.</p>
+  {% endif %}
+</div>
+{% endblock %}
