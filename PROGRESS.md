@@ -17,13 +17,13 @@ This file is the single record of the real state of the project. The agent updat
 |---|---|
 | Project | AI Decision Support with Human-in-the-Loop Review (student leave requests) |
 | SRS version | 3.2 (v3.1 preserved untouched) |
-| Current stage | Core Stage 11: Final hardening, documentation, and delivery (AWAITING APPROVAL) |
-| Current task | S11-T1 to S11-T5 complete |
+| Current stage | Core Stage 11: Final hardening, documentation, and delivery (APPROVED) |
+| Current task | Complete — ready for demo, report, and optional live/peer V&V follow-ups |
 | Last updated | 2026-12-23 |
-| Overall status | AWAITING APPROVAL |
-| Tasks done | Migration Stages 1–6 + Core Stages 3, 5, 6, 7, 8, 9, 10 (automated) & 11 done (90/90 tests passing; pushed to `origin/dev`) |
-| Waiting for the user? | Yes — review final delivery (`docs/demo_script.md`, `docs/report_inputs.md`, `docs/VV_results.md`) and run live/peer V&V items |
-| Next action | Run `docs/demo_script.md` for demo prep and fill live/peer V&V results into `docs/VV_results.md` |
+| Overall status | APPROVED |
+| Tasks done | Migration Stages 1–6 + Core Stages 3, 5, 6, 7, 8, 9, 10 (automated) & 11 approved (90/90 tests passing; pushed to `origin/dev`) |
+| Waiting for the user? | No — project delivery approved (optional: run live `VV-01/02` and peer `VV-03/04/08`, `NFR-12`) |
+| Next action | Demo & report using `docs/demo_script.md` and `docs/report_inputs.md` |
 
 ### System Summary and Stage Plan (S0-T1)
 
@@ -50,7 +50,7 @@ The 12 stages (0–11) build incrementally: setup and Gemini check (0), DB/audit
 | 8 | Audit log screens, timeline, and export | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 5/6 |
 | 9 | Evaluation reports and synthetic dataset | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 5/5 |
 | 10 | V&V execution and robustness testing | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 5/7 |
-| 11 | Final hardening, documentation, and delivery | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 5/5 |
+| 11 | Final hardening, documentation, and delivery | APPROVED | 2026-12-23 | 2026-12-23 | 2026-12-23 | 5/5 |
 
 ## 3. Task Checklists
 
