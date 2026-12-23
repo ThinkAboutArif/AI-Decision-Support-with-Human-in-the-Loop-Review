@@ -10,6 +10,7 @@
     {% if g.user.role == 'Administrator' %}
       <a href="{{ url_for('cases.import_page') }}" class="btn btn-primary">Import Cases</a>
       <a href="{{ url_for('audit.log_page') }}" class="btn btn-primary">View Audit Log</a>
+      <a href="{{ url_for('reports.summary_page') }}" class="btn btn-primary">Evaluation Reports</a>
       <a href="{{ url_for('ai_settings.settings_page') }}" class="btn btn-primary">Manage AI Provider Settings</a>
     {% endif %}
   </p>

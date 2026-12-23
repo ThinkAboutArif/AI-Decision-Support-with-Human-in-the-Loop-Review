@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Evaluation Summary — Leave Request Review{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Evaluation Summary</h2>
+  <p class="muted">Aggregate counts, override analysis, ground-truth agreement, and review timing.</p>
+
+  <h3>Cases by Status</h3>
+  <table class="meta-table">
+    <thead><tr><th>Status</th><th>Count</th></tr></thead>
+    <tbody>
+      {% for status, cnt in report['status_counts'].items() %}
+        <tr><td>{{ status }}</td><td>{{ cnt }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3>Decisions &amp; Override Analysis</h3>
+  <p>
+    Total decided cases: <strong>{{ report['total_decisions'] }}</strong> |
+    Overrides: <strong>{{ report['override_count'] }}</strong> |
+    Overall override rate: <strong>{{ report['override_rate'] }}%</strong> |
+    Average time to decide:
+    <strong>
+      {% if report['avg_review_seconds'] is not none %}
+        {{ report['avg_review_seconds'] }} s ({{ report['review_time_count'] }} cases)
+      {% else %}
+        —
+      {% endif %}
+    </strong>
+  </p>
+
+  <div class="grid-2">
+    <div>
+      <h4>Decisions by Outcome</h4>
+      <table class="meta-table">
+        <thead><tr><th>Outcome</th><th>Count</th></tr></thead>
+        <tbody>
+          {% for outcome, cnt in report['outcome_counts'].items() %}
+            <tr><td>{{ outcome }}</td><td>{{ cnt }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h4>Override Rate by AI Risk Level</h4>
+      <table class="meta-table">
+        <thead><tr><th>Risk Level</th><th>Decided</th><th>Overrides</th><th>Rate</th></tr></thead>
+        <tbody>
+          {% for lvl in report['risk_levels'] %}
+            {% set b = report['override_by_risk'][lvl] %}
+            <tr>
+              <td>{{ lvl }}</td>
+              <td>{{ b['total'] }}</td>
+              <td>{{ b['overrides'] }}</td>
+              <td>{{ b['rate'] }}%</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if report['override_reasons'] %}
+    <h4>Override Reasons</h4>
+    <table class="meta-table">
+      <thead><tr><th>Case ID</th><th>AI Risk</th><th>Outcome</th><th>Reason</th><th>Decided (UTC)</th></tr></thead>
+      <tbody>
+        {% for item in report['override_reasons'] %}
+          <tr>
+            <td>{{ item['case_id'] }}</td>
+            <td>{{ item['risk_level'] }}</td>
+            <td>{{ item['decision_outcome'] }}</td>
+            <td>{{ item['reason'] }}</td>
+            <td>{{ item['decided_at'] }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">No overrides recorded yet.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3>AI Risk Level vs Ground Truth</h3>
+  {% set gt = report['ground_truth'] %}
+  <p>
+    Compared cases: <strong>{{ gt['total_compared'] }}</strong> |
+    Exact matches: <strong>{{ gt['exact_matches'] }}</strong> |
+    Accuracy: <strong>{{ gt['accuracy'] }}%</strong>
+  </p>
+
+  <h4>Per-Level Recall</h4>
+  <table class="meta-table">
+    <thead><tr><th>Ground-Truth Level</th><th>Recall</th></tr></thead>
+    <tbody>
+      {% for lvl in report['risk_levels'] %}
+        <tr>
+          <td>{{ lvl }}</td>
+          <td>{{ (gt['recall'][lvl]|string ~ '%') if gt['recall'][lvl] is not none else '—' }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h4>Confusion Matrix (Rows = Ground Truth, Columns = AI Risk Level)</h4>
+  <table class="meta-table">
+    <thead>
+      <tr>
+        <th>Actual \ Predicted</th>
+        {% for pred in report['risk_levels'] %}
+          <th>{{ pred }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for actual in report['risk_levels'] %}
+        <tr>
+          <th>{{ actual }}</th>
+          {% for pred in report['risk_levels'] %}
+            <td>{{ gt['confusion'][actual][pred] }}</td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
