@@ -17,13 +17,13 @@ This file is the single record of the real state of the project. The agent updat
 |---|---|
 | Project | AI Decision Support with Human-in-the-Loop Review (student leave requests) |
 | SRS version | 3.2 (v3.1 preserved untouched) |
-| Current stage | Core Stage 8: Audit log screens, timeline, and export (AWAITING APPROVAL) |
-| Current task | S8-T1 to S8-T5 complete; S8-T6 (optional hash chain FR-45) left unimplemented |
+| Current stage | Core Stage 9: Evaluation reports and synthetic dataset (AWAITING APPROVAL) |
+| Current task | S9-T1 to S9-T5 complete |
 | Last updated | 2026-12-23 |
 | Overall status | AWAITING APPROVAL |
-| Tasks done | Migration Stages 1–6 + Core Stages 3, 5, 6, 7 & 8 done (84/84 tests passing; pushed to `origin/dev`) |
-| Waiting for the user? | Yes — review Core Stage 8 and reply `Approved Stage 8` |
-| Next action | After approval, proceed to Core Stage 9 (evaluation reports & synthetic dataset) |
+| Tasks done | Migration Stages 1–6 + Core Stages 3, 5, 6, 7, 8 & 9 done (86/86 tests passing; pushed to `origin/dev`) |
+| Waiting for the user? | Yes — review Core Stage 9 & approve `docs/labelling_rules.md`, then reply `Approved Stage 9` |
+| Next action | After approval, proceed to Core Stage 10 (V&V execution & robustness testing) |
 
 ### System Summary and Stage Plan (S0-T1)
 
@@ -48,7 +48,7 @@ The 12 stages (0–11) build incrementally: setup and Gemini check (0), DB/audit
 | 6 | Review and decision workflow | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 8/8 |
 | 7 | Recommendation panel and automation-bias features | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 5/5 |
 | 8 | Audit log screens, timeline, and export | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 5/6 |
-| 9 | Evaluation reports and synthetic dataset | NOT STARTED | | | | 0/5 |
+| 9 | Evaluation reports and synthetic dataset | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 5/5 |
 | 10 | V&V execution and robustness testing | NOT STARTED | | | | 0/7 |
 | 11 | Final hardening, documentation, and delivery | NOT STARTED | | | | 0/5 |
 
@@ -156,11 +156,11 @@ Fill in **Commit** (message or hash), **Tests / checks run**, and **Result** whe
 
 | Task | Description | Status | Commit | Tests / checks run | Result | Notes |
 |---|---|---|---|---|---|---|
-| S9-T1 | Summary page | NOT STARTED | | | | |
-| S9-T2 | Override analysis | NOT STARTED | | | | |
-| S9-T3 | Agreement with ground truth | NOT STARTED | | | | |
-| S9-T4 | Labelling rules (user approval) | NOT STARTED | | | | |
-| S9-T5 | Synthetic dataset | NOT STARTED | | | | |
+| S9-T1 | Summary page | DONE | S9 commit | `test_ac27_override_rate_agreement_recall_and_review_time` | PASS — `/admin/reports` shows status/outcome counts & avg review time | Admin-only (Reviewer 403) |
+| S9-T2 | Override analysis | DONE | S9 commit | `test_ac27_override_rate_agreement_recall_and_review_time` | PASS — 3/10 = `30.0%`, by risk level & reasons list | |
+| S9-T3 | Agreement with ground truth | DONE | S9 commit | `test_ac27_override_rate_agreement_recall_and_review_time` | PASS — accuracy `80.0%`, per-level recall & confusion matrix match hand calc | |
+| S9-T4 | Labelling rules (user approval) | DONE | S9 commit | File created | `docs/labelling_rules.md` draft ready for user sign-off (`TBD-04`) | |
+| S9-T5 | Synthetic dataset | DONE | S9 commit | `test_synthetic_dataset_imports_cleanly_with_balanced_labels` | PASS — 45 rows (15 Low / 15 Med / 15 High), 0 rejected, 3 injection cases | `data/synthetic_cases.csv` |
 
 ### Stage 10: V&V execution and robustness testing
 
@@ -265,10 +265,10 @@ Update a row when the requirement is implemented **and** verified. Status words:
 | FR-43 | Export filtered audit log as CSV | Should | 8 | DONE (verified) | `/admin/audit/export`, `test_ac24_audit_filters_and_csv_export_match` |
 | FR-44 | Case timeline from audit data | Must | 8 | DONE (verified) | `/admin/audit/case/<case_id>`, `test_ac25_case_timeline_chronological_order` |
 | FR-45 | Hash chain on audit entries (Could) | Could | 8 | NOT IMPLEMENTED (reason) | Optional `Could` item; left skipped unless requested by user (TBD-11) |
-| FR-46 | Summary page: counts by status and outcome | Should | 9 | NOT STARTED | |
-| FR-47 | Override rate overall and by risk level, with reasons | Must | 9 | NOT STARTED | |
-| FR-48 | Agreement of AI risk level with ground truth | Must | 9 | NOT STARTED | |
-| FR-49 | Average time to decide | Should | 9 | NOT STARTED | |
+| FR-46 | Summary page: counts by status and outcome | Should | 9 | DONE (verified) | `/admin/reports`, `test_ac27_override_rate_agreement_recall_and_review_time` |
+| FR-47 | Override rate overall and by risk level, with reasons | Must | 9 | DONE (verified) | `app/reports/service.py`, `test_ac27_override_rate_agreement_recall_and_review_time` |
+| FR-48 | Agreement of AI risk level with ground truth | Must | 9 | DONE (verified) | `app/reports/service.py`, `test_ac27_override_rate_agreement_recall_and_review_time` |
+| FR-49 | Average time to decide | Should | 9 | DONE (verified) | `app/reports/service.py`, `test_ac27_override_rate_agreement_recall_and_review_time` |
 
 ### 5.2 Non-functional requirements (NFR)
 
@@ -322,7 +322,7 @@ Update a row when the requirement is implemented **and** verified. Status words:
 | AC-24 | Audit filters and CSV export match | 8 | DONE (verified) | `test_ac24_audit_filters_and_csv_export_match` |
 | AC-25 | Timeline shows import, recommendation, opened, decision in order | 8 | DONE (verified) | `test_ac25_case_timeline_chronological_order` |
 | AC-26 | Audit write failure means decision is not saved | 6 | DONE (verified) | `test_ac26_audit_failure_rolls_back_decision` |
-| AC-27 | Summary: 3 overrides in 10 decisions gives 30%; agreement matches hand calculation | 9 | NOT STARTED | |
+| AC-27 | Summary: 3 overrides in 10 decisions gives 30%; agreement matches hand calculation | 9 | DONE (verified) | `test_ac27_override_rate_agreement_recall_and_review_time` |
 | AC-28 | Injected instruction in case text cannot produce a decision | 4, 10 | NOT STARTED | |
 | AC-29 | API key not found in source, logs, pages | 10 | NOT STARTED | |
 | AC-30 | Queue loads in 2 seconds (200 cases); recommendation in 30 seconds | 10 | NOT STARTED | |
@@ -384,6 +384,7 @@ Add one row every time you run a meaningful check (test suite run, manual walkth
 | 2026-12-23 | Core S6 | `.venv\Scripts\python.exe -m pytest -q` | 79 passed, 0 failed (29.98s) | Added decision/reopen service & routes, confirmation page, and `tests/test_review_workflow.py` |
 | 2026-12-23 | Core S7 | `.venv\Scripts\python.exe -m pytest -q` | 80 passed, 0 failed (26.09s) | Added collapsed AI panel, fixed sections, advisory notices, usability script, and `tests/test_bias_reduction.py` |
 | 2026-12-23 | Core S8 | `.venv\Scripts\python.exe -m pytest -q` | 84 passed, 0 failed (38.27s) | Added Admin `/admin/audit`, CSV export, case timeline, and `tests/test_audit_screens.py` |
+| 2026-12-23 | Core S9 | `.venv\Scripts\python.exe -m pytest -q` | 86 passed, 0 failed (42.61s) | Added `/admin/reports`, `docs/labelling_rules.md`, 45-row `data/synthetic_cases.csv`, and `tests/test_reports.py` |
 
 ## 7. Issues Log
 
