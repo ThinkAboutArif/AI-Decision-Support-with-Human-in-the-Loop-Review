@@ -17,13 +17,13 @@ This file is the single record of the real state of the project. The agent updat
 |---|---|
 | Project | AI Decision Support with Human-in-the-Loop Review (student leave requests) |
 | SRS version | 3.2 (v3.1 preserved untouched) |
-| Current stage | Core Stage 6: Review and decision workflow (AWAITING APPROVAL) |
-| Current task | S6-T1 to S6-T8 complete |
+| Current stage | Core Stage 7: Recommendation panel and automation-bias features (AWAITING APPROVAL) |
+| Current task | S7-T1 to S7-T5 complete |
 | Last updated | 2026-12-23 |
 | Overall status | AWAITING APPROVAL |
-| Tasks done | Migration Stages 1–6 + Core Stages 3, 5 & 6 done (79/79 tests passing; pushed to `origin/dev`) |
-| Waiting for the user? | Yes — review Core Stage 6 and reply `Approved Stage 6` |
-| Next action | After approval, proceed to Core Stage 7 (collapsed recommendation panel & automation-bias UI) |
+| Tasks done | Migration Stages 1–6 + Core Stages 3, 5, 6 & 7 done (80/80 tests passing; pushed to `origin/dev`) |
+| Waiting for the user? | Yes — review Core Stage 7 and reply `Approved Stage 7` |
+| Next action | After approval, proceed to Core Stage 8 (audit log screens, case timeline, and CSV export) |
 
 ### System Summary and Stage Plan (S0-T1)
 
@@ -46,7 +46,7 @@ The 12 stages (0–11) build incrementally: setup and Gemini check (0), DB/audit
 | 4 | AI recommendation service | NOT STARTED | | | | 0/6 |
 | 5 | Risk level, ranking, and Restricted cases | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 4/4 |
 | 6 | Review and decision workflow | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 8/8 |
-| 7 | Recommendation panel and automation-bias features | NOT STARTED | | | | 0/5 |
+| 7 | Recommendation panel and automation-bias features | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 5/5 |
 | 8 | Audit log screens, timeline, and export | NOT STARTED | | | | 0/6 |
 | 9 | Evaluation reports and synthetic dataset | NOT STARTED | | | | 0/5 |
 | 10 | V&V execution and robustness testing | NOT STARTED | | | | 0/7 |
@@ -135,11 +135,11 @@ Fill in **Commit** (message or hash), **Tests / checks run**, and **Result** whe
 
 | Task | Description | Status | Commit | Tests / checks run | Result | Notes |
 |---|---|---|---|---|---|---|
-| S7-T1 | Page order and collapsed panel | NOT STARTED | | | | |
-| S7-T2 | Panel sections | NOT STARTED | | | | |
-| S7-T3 | Notices | NOT STARTED | | | | |
-| S7-T4 | Time taken | NOT STARTED | | | | |
-| S7-T5 | Usability walkthrough prep | NOT STARTED | | | | |
+| S7-T1 | Page order and collapsed panel | DONE | `ed80e66` | `test_ac20_ac21_nfr13_*` | PASS — case info first, zero AI text leaked before deliberate POST | |
+| S7-T2 | Panel sections | DONE | `ed80e66` | `test_ac20_ac21_nfr13_*` | PASS — 7 fixed sections in identical order | |
+| S7-T3 | Notices | DONE | `ed80e66` | `test_ac20_ac21_nfr13_*` | PASS — advisory notice & "model's own estimate" | |
+| S7-T4 | Time taken | DONE | `ed80e66` | `test_ac20_ac21_nfr13_*` | PASS — `case_opened_at`, `recommendation_opened_at`, `decided_at` saved | |
+| S7-T5 | Usability walkthrough prep | DONE | `ed80e66` | File created | `docs/usability_check.md` ready for 3 peer testers (Stage 10) | |
 
 ### Stage 8: Audit log screens, timeline, and export
 
@@ -253,11 +253,11 @@ Update a row when the requirement is implemented **and** verified. Status words:
 | FR-31 | No bulk accept or approve | Must | 6 | DONE (verified) | `test_ac17_no_bulk_accept_or_approve_routes` |
 | FR-32 | Decided case read-only; Administrator reopen | Should | 6 | DONE (verified) | `test_ac18_read_only_and_admin_reopen` |
 | FR-33 | Decide a case without AI recommendation | Must | 6 | DONE (verified) | `test_ac19_decide_without_ai` |
-| FR-34 | Case info first; AI panel collapsed; open time recorded | Should | 7 | NOT STARTED | |
-| FR-35 | Separate sections: reasons for, reasons against, missing information | Must | 7 | NOT STARTED | |
-| FR-36 | Advisory notice on the AI panel | Must | 7 | NOT STARTED | |
-| FR-37 | Confidence shown as the model's own estimate | Should | 7 | NOT STARTED | |
-| FR-38 | Record time between opening a case and deciding | Should | 7 | NOT STARTED | |
+| FR-34 | Case info first; AI panel collapsed; open time recorded | Should | 7 | DONE (verified) | `app/review/routes.py`, `detail.html`, `test_ac20_ac21_nfr13_*` |
+| FR-35 | Separate sections: reasons for, reasons against, missing information | Must | 7 | DONE (verified) | `detail.html`, `test_ac20_ac21_nfr13_*` |
+| FR-36 | Advisory notice on the AI panel | Must | 7 | DONE (verified) | `detail.html`, `test_ac20_ac21_nfr13_*` |
+| FR-37 | Confidence shown as the model's own estimate | Should | 7 | DONE (verified) | `detail.html`, `test_ac20_ac21_nfr13_*` |
+| FR-38 | Record time between opening a case and deciding | Should | 7 | DONE (verified) | `test_ac20_ac21_nfr13_*` (`case_opened_at` + `decided_at`) |
 | FR-39 | Audit entry for every listed event | Must | 1 to 8 | NOT STARTED | |
 | FR-40 | Audit entry has required fields | Must | 1, 8 | NOT STARTED | |
 | FR-41 | Audit log is append-only | Must | 1, 8 | DONE (verified) | SQLite triggers `prevent_audit_update` / `prevent_audit_delete`; `test_nfr10_fr41_db_transaction_rollback_and_append_only_audit` |
@@ -315,8 +315,8 @@ Update a row when the requirement is implemented **and** verified. Status words:
 | AC-17 | No route accepts or approves several cases at once | 6 | DONE (verified) | `test_ac17_no_bulk_accept_or_approve_routes` |
 | AC-18 | Decided is read-only; Administrator reopen with reason; short reason refused | 6 | DONE (verified) | `test_ac18_read_only_and_admin_reopen` |
 | AC-19 | AI unreachable: manual decision recorded without AI recommendation | 6 | DONE (verified) | `test_ac19_decide_without_ai` |
-| AC-20 | Case info visible, panel collapsed; open time and elapsed time recorded | 7 | NOT STARTED | |
-| AC-21 | Panel has separate labelled sections, advisory notice, confidence label | 7 | NOT STARTED | |
+| AC-20 | Case info visible, panel collapsed; open time and elapsed time recorded | 7 | DONE (verified) | `test_ac20_ac21_nfr13_collapsed_panel_sections_notices_and_timestamps` |
+| AC-21 | Panel has separate labelled sections, advisory notice, confidence label | 7 | DONE (verified) | `test_ac20_ac21_nfr13_collapsed_panel_sections_notices_and_timestamps` |
 | AC-22 | Each audit event type writes exactly one complete entry | 8 | NOT STARTED | |
 | AC-23 | No way to edit or delete audit entries | 8 | NOT STARTED | |
 | AC-24 | Audit filters and CSV export match | 8 | NOT STARTED | |
@@ -382,6 +382,7 @@ Add one row every time you run a meaningful check (test suite run, manual walkth
 | 2026-12-22 | Core S3 | `.venv\Scripts\python.exe -m pytest -q` | 69 passed, 0 failed (17.65s) | Added CSV importer, sample CSVs, queue/filter/detail routes, and `tests/test_cases.py` |
 | 2026-12-23 | Core S5 | `.venv\Scripts\python.exe -m pytest -q` | 72 passed, 0 failed (23.30s) | Added `app/review/rules.py`, Restricted badges, and `tests/test_risk_and_restricted.py` |
 | 2026-12-23 | Core S6 | `.venv\Scripts\python.exe -m pytest -q` | 79 passed, 0 failed (29.98s) | Added decision/reopen service & routes, confirmation page, and `tests/test_review_workflow.py` |
+| 2026-12-23 | Core S7 | `.venv\Scripts\python.exe -m pytest -q` | 80 passed, 0 failed (26.09s) | Added collapsed AI panel, fixed sections, advisory notices, usability script, and `tests/test_bias_reduction.py` |
 
 ## 7. Issues Log
 
