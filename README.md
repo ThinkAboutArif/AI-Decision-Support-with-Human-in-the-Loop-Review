@@ -4,7 +4,7 @@ Locally hosted Flask + SQLite web application for reviewing synthetic student le
 
 ## Current Status
 
-Migration Stages 1–4 are complete (60/60 automated tests passing) and aligned with SRS v3.2 (`docs/SRS_AI_Decision_Support_HITL_v3.2_with_Diagrams.docx`; v3.1 is preserved untouched). See [PROGRESS.md](PROGRESS.md) for live task and requirement coverage.
+Implementation, provider migration (Stages 1–6), and core Stages 3, 5, 6, 7, 8, 9, 10 (automated V&V), and 11 (delivery docs) are complete (**90/90** automated tests passing, synced with SRS v3.2; v3.1 preserved untouched). See [PROGRESS.md](PROGRESS.md), [docs/demo_script.md](docs/demo_script.md), and [docs/report_inputs.md](docs/report_inputs.md).
 
 ## Prerequisites
 
@@ -43,7 +43,7 @@ Migration Stages 1–4 are complete (60/60 automated tests passing) and aligned 
    - `GEMINI_API_KEY`: optional Google Gemini API key (backup)
    - `GEMINI_MODEL`: e.g. `gemini-3.5-flash-lite`
 
-4. Create the initial Administrator account (database schema is initialized automatically):
+4. Create the initial Administrator account (run **once** on a fresh database):
 
    ```powershell
    .\.venv\Scripts\python.exe scripts\seed_admin.py
@@ -80,6 +80,6 @@ Automated tests never call live Groq or Gemini APIs. They use `FakeProvider` and
 - `app/ai/` — provider-independent `LLMProvider` interface, Groq & Gemini adapters, strict JSON schema validator, prompt builder, Fernet encryption, `AIService` (retry/backoff/failover/risk derivation), and Admin AI Settings blueprint
 - `config/` — `settings.json` and versioned `prompts/` (`v1.txt`)
 - `data/` — synthetic CSV datasets (never real student data)
-- `docs/` — SRS v3.2 (with diagrams), preserved SRS v3.1, and evaluation docs
-- `scripts/` — `seed_admin.py`, `check_provider.py` (and legacy `check_gemini.py`)
-- `tests/` — pytest test suite (60 passing tests)
+- `docs/` — SRS v3.2 (with diagrams), preserved SRS v3.1, `labelling_rules.md`, `usability_check.md`, `VV_peer_testing.md`, `VV_results.md`, `demo_script.md`, `report_inputs.md`
+- `scripts/` — `seed_admin.py`, `generate_synthetic_cases.py`, `check_provider.py` (and legacy `check_gemini.py`)
+- `tests/` — pytest test suite (90 passing tests)

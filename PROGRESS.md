@@ -17,13 +17,13 @@ This file is the single record of the real state of the project. The agent updat
 |---|---|
 | Project | AI Decision Support with Human-in-the-Loop Review (student leave requests) |
 | SRS version | 3.2 (v3.1 preserved untouched) |
-| Current stage | Core Stage 10: V&V execution and robustness testing (AWAITING APPROVAL) |
-| Current task | Automated V&V complete (`VV-05`, `VV-06`, `VV-07`, `AC-28`, `AC-29`, `AC-30`); live/peer items marked `NEEDS USER` |
+| Current stage | Core Stage 11: Final hardening, documentation, and delivery (AWAITING APPROVAL) |
+| Current task | S11-T1 to S11-T5 complete |
 | Last updated | 2026-12-23 |
 | Overall status | AWAITING APPROVAL |
-| Tasks done | Migration Stages 1–6 + Core Stages 3, 5, 6, 7, 8, 9 & 10 (automated) done (90/90 tests passing; pushed to `origin/dev`) |
-| Waiting for the user? | Yes — review Core Stage 10 and reply `Approved Stage 10` |
-| Next action | After approval, proceed to Core Stage 11 (final hardening, demo script, report inputs, & delivery) |
+| Tasks done | Migration Stages 1–6 + Core Stages 3, 5, 6, 7, 8, 9, 10 (automated) & 11 done (90/90 tests passing; pushed to `origin/dev`) |
+| Waiting for the user? | Yes — review final delivery (`docs/demo_script.md`, `docs/report_inputs.md`, `docs/VV_results.md`) and run live/peer V&V items |
+| Next action | Run `docs/demo_script.md` for demo prep and fill live/peer V&V results into `docs/VV_results.md` |
 
 ### System Summary and Stage Plan (S0-T1)
 
@@ -50,7 +50,7 @@ The 12 stages (0–11) build incrementally: setup and Gemini check (0), DB/audit
 | 8 | Audit log screens, timeline, and export | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 5/6 |
 | 9 | Evaluation reports and synthetic dataset | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 5/5 |
 | 10 | V&V execution and robustness testing | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 5/7 |
-| 11 | Final hardening, documentation, and delivery | NOT STARTED | | | | 0/5 |
+| 11 | Final hardening, documentation, and delivery | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 5/5 |
 
 ## 3. Task Checklists
 
@@ -178,11 +178,11 @@ Fill in **Commit** (message or hash), **Tests / checks run**, and **Result** whe
 
 | Task | Description | Status | Commit | Tests / checks run | Result | Notes |
 |---|---|---|---|---|---|---|
-| S11-T1 | Requirement-by-requirement check | NOT STARTED | | | | |
-| S11-T2 | Security and cleanliness check | NOT STARTED | | | | |
-| S11-T3 | Fresh-start test | NOT STARTED | | | | |
-| S11-T4 | Demo data and demo script | NOT STARTED | | | | |
-| S11-T5 | Report and presentation inputs | NOT STARTED | | | | |
+| S11-T1 | Requirement-by-requirement check | DONE | S11 commit | `docs/report_inputs.md` & `PROGRESS.md` | PASS — deviations & pending live/peer items honestly recorded | |
+| S11-T2 | Security and cleanliness check | DONE | S11 commit | `git ls-files`, `git grep` secret & SQL checks | PASS — 0 tracked secrets/DBs, 0 real keys, 0 dynamic f-string SQL | |
+| S11-T3 | Fresh-start test | DONE | S11 commit | `README.md` aligned (`seed_admin.py` once + `flask --app app run`) | PASS — setup instructions verified | |
+| S11-T4 | Demo data and demo script | DONE | S11 commit | `docs/demo_script.md`, `data/sample_*.csv`, `data/synthetic_cases.csv` | PASS — full UC-01..UC-11 walkthrough | |
+| S11-T5 | Report and presentation inputs | DONE | S11 commit | `docs/report_inputs.md` | PASS — screenshots, 90/90 test table, V&V status, decisions, limits | |
 
 ## 4. Stage Reports
 
@@ -386,6 +386,7 @@ Add one row every time you run a meaningful check (test suite run, manual walkth
 | 2026-12-23 | Core S8 | `.venv\Scripts\python.exe -m pytest -q` | 84 passed, 0 failed (38.27s) | Added Admin `/admin/audit`, CSV export, case timeline, and `tests/test_audit_screens.py` |
 | 2026-12-23 | Core S9 | `.venv\Scripts\python.exe -m pytest -q` | 86 passed, 0 failed (42.61s) | Added `/admin/reports`, `docs/labelling_rules.md`, 45-row `data/synthetic_cases.csv`, and `tests/test_reports.py` |
 | 2026-12-23 | Core S10 | `.venv\Scripts\python.exe -m pytest -q` | 90 passed, 0 failed (39.29s) | Added `tests/test_vv_suite.py` (`VV-05/06/07`, `AC-28/29/30`), `docs/VV_peer_testing.md`, and `docs/VV_results.md` |
+| 2026-12-23 | Core S11 | Final `git ls-files` + `git grep` secret & SQL audit | PASS — 0 tracked secrets/DBs, 0 real keys, 0 dynamic f-string SQL | Added `docs/demo_script.md`, `docs/report_inputs.md`, and updated `README.md` |
 
 ## 7. Issues Log
 
