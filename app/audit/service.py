@@ -23,6 +23,25 @@ AI_PROVIDER_CONFIG_CHANGED = "ai_provider_config_changed"
 AI_CREDENTIAL_UPDATED = "ai_credential_updated"
 AI_CONNECTION_TESTED = "ai_connection_tested"
 
+ALL_ACTION_TYPES = (
+    LOGIN_SUCCESS,
+    LOGIN_FAILURE,
+    LOGOUT,
+    CASE_IMPORT,
+    AI_RECOMMENDATION_GENERATED,
+    AI_FAILURE,
+    RECOMMENDATION_OPENED,
+    DECISION_SUBMITTED,
+    OVERRIDE,
+    CASE_REOPENED,
+    USER_CREATED,
+    USER_DISABLED,
+    CONFIGURATION_CHANGE,
+    AI_PROVIDER_CONFIG_CHANGED,
+    AI_CREDENTIAL_UPDATED,
+    AI_CONNECTION_TESTED,
+)
+
 
 def utc_now_iso() -> str:
     """Return the current UTC timestamp formatted as ISO-8601 text."""
@@ -62,28 +81,66 @@ class AuditService:
         conn: sqlite3.Connection,
         action_type: Optional[str] = None,
         case_id: Optional[str] = None,
-        limit: int = 200,
+        actor_id: Optional[int] = None,
+        system_only: bool = False,
+        date_from: Optional[str] = None,
+        date_to: Optional[str] = None,
+        limit: int = 500,
     ) -> list[sqlite3.Row]:
-        """Read audit entries ordered newest-first with optional simple filters."""
+        """Read audit entries ordered newest-first with parameterized filters (FR-42)."""
         clauses: list[str] = []
         params: list[Any] = []
         if action_type:
-            clauses.append("action_type = ?")
+            clauses.append("a.action_type = ?")
             params.append(action_type)
         if case_id:
-            clauses.append("case_id = ?")
+            clauses.append("a.case_id = ?")
             params.append(case_id)
+        if system_only:
+            clauses.append("a.actor_id IS NULL")
+        elif actor_id is not None:
+            clauses.append("a.actor_id = ?")
+            params.append(actor_id)
+        if date_from:
+            clauses.append("substr(a.timestamp, 1, 10) >= ?")
+            params.append(date_from)
+        if date_to:
+            clauses.append("substr(a.timestamp, 1, 10) <= ?")
+            params.append(date_to)
 
         where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
         params.append(limit)
         rows = conn.execute(
             f"""
-            SELECT entry_id, timestamp, actor_id, action_type, case_id, details, previous_entry_hash
-            FROM audit_entries
+            SELECT
+                a.entry_id, a.timestamp, a.actor_id,
+                COALESCE(u.username, 'system') AS actor_label,
+                a.action_type, a.case_id, a.details, a.previous_entry_hash
+            FROM audit_entries a
+            LEFT JOIN users u ON u.user_id = a.actor_id
             {where_sql}
-            ORDER BY entry_id DESC
+            ORDER BY a.entry_id DESC
             LIMIT ?
             """,
             params,
         ).fetchall()
         return list(rows)
+
+    @staticmethod
+    def get_case_timeline(conn: sqlite3.Connection, case_id: str) -> list[sqlite3.Row]:
+        """Return chronological audit timeline for a single case (FR-44)."""
+        return list(
+            conn.execute(
+                """
+                SELECT
+                    a.entry_id, a.timestamp, a.actor_id,
+                    COALESCE(u.username, 'system') AS actor_label,
+                    a.action_type, a.case_id, a.details
+                FROM audit_entries a
+                LEFT JOIN users u ON u.user_id = a.actor_id
+                WHERE a.case_id = ?
+                ORDER BY a.entry_id ASC
+                """,
+                (case_id,),
+            ).fetchall()
+        )

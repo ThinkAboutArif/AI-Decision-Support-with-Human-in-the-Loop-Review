@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Audit Log — Leave Request Review{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Audit Log (Append-Only)</h2>
+  <p class="muted">All entries are immutable and ordered newest first.</p>
+
+  <form method="get" action="{{ url_for('audit.log_page') }}" class="grid-2" style="margin-bottom: 1rem;">
+    <div class="form-group">
+      <label for="date_from">Date From (YYYY-MM-DD)</label>
+      <input type="text" id="date_from" name="date_from" value="{{ filters['date_from'] or '' }}" placeholder="2026-12-01">
+    </div>
+    <div class="form-group">
+      <label for="date_to">Date To (YYYY-MM-DD)</label>
+      <input type="text" id="date_to" name="date_to" value="{{ filters['date_to'] or '' }}" placeholder="2026-12-31">
+    </div>
+    <div class="form-group">
+      <label for="actor">User / Actor</label>
+      <select id="actor" name="actor">
+        <option value="">All</option>
+        <option value="system" {% if filters['system_only'] %}selected{% endif %}>system</option>
+        {% for u in users %}
+          <option value="{{ u['user_id'] }}" {% if filters['actor_raw'] == (u['user_id']|string) %}selected{% endif %}>
+            {{ u['username'] }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="case_id">Case ID</label>
+      <input type="text" id="case_id" name="case_id" value="{{ filters['case_id'] or '' }}" placeholder="LR-001">
+    </div>
+    <div class="form-group">
+      <label for="action_type">Action Type</label>
+      <select id="action_type" name="action_type">
+        <option value="">All</option>
+        {% for at in action_types %}
+          <option value="{{ at }}" {% if filters['action_type'] == at %}selected{% endif %}>{{ at }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="actions-row" style="align-self: end; margin-bottom: 0.9rem;">
+      <button type="submit" class="btn btn-primary">Filter</button>
+      <a href="{{ url_for('audit.log_page') }}" class="btn btn-secondary">Clear</a>
+      <a href="{{ url_for('audit.export_csv', date_from=filters['date_from'] or '', date_to=filters['date_to'] or '', actor=filters['actor_raw'], case_id=filters['case_id'] or '', action_type=filters['action_type'] or '') }}" class="btn btn-secondary">Export CSV</a>
+    </div>
+  </form>
+
+  {% if entries %}
+    <table class="meta-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Timestamp (UTC)</th>
+          <th>Actor</th>
+          <th>Action</th>
+          <th>Case</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in entries %}
+          <tr>
+            <td>{{ e['entry_id'] }}</td>
+            <td>{{ e['timestamp'] }}</td>
+            <td>{{ e['actor_label'] }}</td>
+            <td><code>{{ e['action_type'] }}</code></td>
+            <td>
+              {% if e['case_id'] %}
+                <a href="{{ url_for('audit.case_timeline', case_id=e['case_id']) }}">{{ e['case_id'] }}</a>
+              {% else %}
+                —
+              {% endif %}
+            </td>
+            <td>{{ e['details'] or '—' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">No audit entries match the selected filters.</p>
+  {% endif %}
+</div>
+{% endblock %}

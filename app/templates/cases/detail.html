@@ -15,7 +15,12 @@
       ({{ restricted_reasons|join(', ') }})
     </div>
   {% endif %}
-  <p><a href="{{ url_for('cases.queue_page') }}">&larr; Back to Review Queue</a></p>
+  <p>
+    <a href="{{ url_for('cases.queue_page') }}">&larr; Back to Review Queue</a>
+    {% if g.user.role == 'Administrator' %}
+      | <a href="{{ url_for('audit.case_timeline', case_id=case['case_id']) }}">View Audit Timeline</a>
+    {% endif %}
+  </p>
 
   <table>
     <tbody>
