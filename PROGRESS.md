@@ -17,13 +17,13 @@ This file is the single record of the real state of the project. The agent updat
 |---|---|
 | Project | AI Decision Support with Human-in-the-Loop Review (student leave requests) |
 | SRS version | 3.2 (v3.1 preserved untouched) |
-| Current stage | Core Stage 7: Recommendation panel and automation-bias features (AWAITING APPROVAL) |
-| Current task | S7-T1 to S7-T5 complete |
+| Current stage | Core Stage 8: Audit log screens, timeline, and export (AWAITING APPROVAL) |
+| Current task | S8-T1 to S8-T5 complete; S8-T6 (optional hash chain FR-45) left unimplemented |
 | Last updated | 2026-12-23 |
 | Overall status | AWAITING APPROVAL |
-| Tasks done | Migration Stages 1–6 + Core Stages 3, 5, 6 & 7 done (80/80 tests passing; pushed to `origin/dev`) |
-| Waiting for the user? | Yes — review Core Stage 7 and reply `Approved Stage 7` |
-| Next action | After approval, proceed to Core Stage 8 (audit log screens, case timeline, and CSV export) |
+| Tasks done | Migration Stages 1–6 + Core Stages 3, 5, 6, 7 & 8 done (84/84 tests passing; pushed to `origin/dev`) |
+| Waiting for the user? | Yes — review Core Stage 8 and reply `Approved Stage 8` |
+| Next action | After approval, proceed to Core Stage 9 (evaluation reports & synthetic dataset) |
 
 ### System Summary and Stage Plan (S0-T1)
 
@@ -47,7 +47,7 @@ The 12 stages (0–11) build incrementally: setup and Gemini check (0), DB/audit
 | 5 | Risk level, ranking, and Restricted cases | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 4/4 |
 | 6 | Review and decision workflow | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 8/8 |
 | 7 | Recommendation panel and automation-bias features | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 5/5 |
-| 8 | Audit log screens, timeline, and export | NOT STARTED | | | | 0/6 |
+| 8 | Audit log screens, timeline, and export | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 5/6 |
 | 9 | Evaluation reports and synthetic dataset | NOT STARTED | | | | 0/5 |
 | 10 | V&V execution and robustness testing | NOT STARTED | | | | 0/7 |
 | 11 | Final hardening, documentation, and delivery | NOT STARTED | | | | 0/5 |
@@ -145,12 +145,12 @@ Fill in **Commit** (message or hash), **Tests / checks run**, and **Result** whe
 
 | Task | Description | Status | Commit | Tests / checks run | Result | Notes |
 |---|---|---|---|---|---|---|
-| S8-T1 | Event completeness | NOT STARTED | | | | |
-| S8-T2 | Append-only proof | NOT STARTED | | | | |
-| S8-T3 | Audit log screen | NOT STARTED | | | | |
-| S8-T4 | CSV export | NOT STARTED | | | | |
-| S8-T5 | Case timeline | NOT STARTED | | | | |
-| S8-T6 | Optional hash chain (user decides) | NOT STARTED | | | | |
+| S8-T1 | Event completeness | DONE | S8 commit | `test_ac22_all_required_audit_event_types_log_required_fields` | PASS — all `ALL_ACTION_TYPES` log timestamp, actor (`system` if NULL), action, case_id, details | |
+| S8-T2 | Append-only proof | DONE | S8 commit | `test_ac23_no_audit_edit_or_delete_routes_and_triggers_block_sql` | PASS — no edit/delete routes & SQLite triggers block UPDATE/DELETE | |
+| S8-T3 | Audit log screen | DONE | S8 commit | `test_ac24_audit_filters_and_csv_export_match` | PASS — Admin-only `/admin/audit` with date, actor, case, action filters | Reviewer gets 403 |
+| S8-T4 | CSV export | DONE | S8 commit | `test_ac24_audit_filters_and_csv_export_match` | PASS — `/admin/audit/export` matches filtered rows | |
+| S8-T5 | Case timeline | DONE | S8 commit | `test_ac25_case_timeline_chronological_order` | PASS — `/admin/audit/case/<case_id>` ordered chronologically | Linked from audit log & case detail |
+| S8-T6 | Optional hash chain (user decides) | NOT STARTED | | | Optional `Could` requirement (FR-45 / TBD-11) | Skipped unless requested |
 
 ### Stage 9: Evaluation reports and synthetic dataset
 
@@ -258,13 +258,13 @@ Update a row when the requirement is implemented **and** verified. Status words:
 | FR-36 | Advisory notice on the AI panel | Must | 7 | DONE (verified) | `detail.html`, `test_ac20_ac21_nfr13_*` |
 | FR-37 | Confidence shown as the model's own estimate | Should | 7 | DONE (verified) | `detail.html`, `test_ac20_ac21_nfr13_*` |
 | FR-38 | Record time between opening a case and deciding | Should | 7 | DONE (verified) | `test_ac20_ac21_nfr13_*` (`case_opened_at` + `decided_at`) |
-| FR-39 | Audit entry for every listed event | Must | 1 to 8 | NOT STARTED | |
-| FR-40 | Audit entry has required fields | Must | 1, 8 | NOT STARTED | |
-| FR-41 | Audit log is append-only | Must | 1, 8 | DONE (verified) | SQLite triggers `prevent_audit_update` / `prevent_audit_delete`; `test_nfr10_fr41_db_transaction_rollback_and_append_only_audit` |
-| FR-42 | View and filter audit log | Must | 8 | NOT STARTED | |
-| FR-43 | Export filtered audit log as CSV | Should | 8 | NOT STARTED | |
-| FR-44 | Case timeline from audit data | Must | 8 | NOT STARTED | |
-| FR-45 | Hash chain on audit entries (Could) | Could | 8 | NOT STARTED | |
+| FR-39 | Audit entry for every listed event | Must | 1 to 8 | DONE (verified) | `ALL_ACTION_TYPES` in `app/audit/service.py`, `test_ac22_*` |
+| FR-40 | Audit entry has required fields | Must | 1, 8 | DONE (verified) | `test_ac22_all_required_audit_event_types_log_required_fields` |
+| FR-41 | Audit log is append-only | Must | 1, 8 | DONE (verified) | SQLite triggers + `test_ac23_no_audit_edit_or_delete_routes_and_triggers_block_sql` |
+| FR-42 | View and filter audit log | Must | 8 | DONE (verified) | `/admin/audit`, `test_ac24_audit_filters_and_csv_export_match` |
+| FR-43 | Export filtered audit log as CSV | Should | 8 | DONE (verified) | `/admin/audit/export`, `test_ac24_audit_filters_and_csv_export_match` |
+| FR-44 | Case timeline from audit data | Must | 8 | DONE (verified) | `/admin/audit/case/<case_id>`, `test_ac25_case_timeline_chronological_order` |
+| FR-45 | Hash chain on audit entries (Could) | Could | 8 | NOT IMPLEMENTED (reason) | Optional `Could` item; left skipped unless requested by user (TBD-11) |
 | FR-46 | Summary page: counts by status and outcome | Should | 9 | NOT STARTED | |
 | FR-47 | Override rate overall and by risk level, with reasons | Must | 9 | NOT STARTED | |
 | FR-48 | Agreement of AI risk level with ground truth | Must | 9 | NOT STARTED | |
@@ -317,10 +317,10 @@ Update a row when the requirement is implemented **and** verified. Status words:
 | AC-19 | AI unreachable: manual decision recorded without AI recommendation | 6 | DONE (verified) | `test_ac19_decide_without_ai` |
 | AC-20 | Case info visible, panel collapsed; open time and elapsed time recorded | 7 | DONE (verified) | `test_ac20_ac21_nfr13_collapsed_panel_sections_notices_and_timestamps` |
 | AC-21 | Panel has separate labelled sections, advisory notice, confidence label | 7 | DONE (verified) | `test_ac20_ac21_nfr13_collapsed_panel_sections_notices_and_timestamps` |
-| AC-22 | Each audit event type writes exactly one complete entry | 8 | NOT STARTED | |
-| AC-23 | No way to edit or delete audit entries | 8 | NOT STARTED | |
-| AC-24 | Audit filters and CSV export match | 8 | NOT STARTED | |
-| AC-25 | Timeline shows import, recommendation, opened, decision in order | 8 | NOT STARTED | |
+| AC-22 | Each audit event type writes exactly one complete entry | 8 | DONE (verified) | `test_ac22_all_required_audit_event_types_log_required_fields` |
+| AC-23 | No way to edit or delete audit entries | 8 | DONE (verified) | `test_ac23_no_audit_edit_or_delete_routes_and_triggers_block_sql` |
+| AC-24 | Audit filters and CSV export match | 8 | DONE (verified) | `test_ac24_audit_filters_and_csv_export_match` |
+| AC-25 | Timeline shows import, recommendation, opened, decision in order | 8 | DONE (verified) | `test_ac25_case_timeline_chronological_order` |
 | AC-26 | Audit write failure means decision is not saved | 6 | DONE (verified) | `test_ac26_audit_failure_rolls_back_decision` |
 | AC-27 | Summary: 3 overrides in 10 decisions gives 30%; agreement matches hand calculation | 9 | NOT STARTED | |
 | AC-28 | Injected instruction in case text cannot produce a decision | 4, 10 | NOT STARTED | |
@@ -383,6 +383,7 @@ Add one row every time you run a meaningful check (test suite run, manual walkth
 | 2026-12-23 | Core S5 | `.venv\Scripts\python.exe -m pytest -q` | 72 passed, 0 failed (23.30s) | Added `app/review/rules.py`, Restricted badges, and `tests/test_risk_and_restricted.py` |
 | 2026-12-23 | Core S6 | `.venv\Scripts\python.exe -m pytest -q` | 79 passed, 0 failed (29.98s) | Added decision/reopen service & routes, confirmation page, and `tests/test_review_workflow.py` |
 | 2026-12-23 | Core S7 | `.venv\Scripts\python.exe -m pytest -q` | 80 passed, 0 failed (26.09s) | Added collapsed AI panel, fixed sections, advisory notices, usability script, and `tests/test_bias_reduction.py` |
+| 2026-12-23 | Core S8 | `.venv\Scripts\python.exe -m pytest -q` | 84 passed, 0 failed (38.27s) | Added Admin `/admin/audit`, CSV export, case timeline, and `tests/test_audit_screens.py` |
 
 ## 7. Issues Log
 
