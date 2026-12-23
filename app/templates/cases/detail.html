@@ -38,6 +38,73 @@
     <h3>AI Recommendation</h3>
     <p class="muted">No AI recommendation is available for this case. A Reviewer may still decide it manually.</p>
   </div>
+{% elif has_recommendation %}
+  <div class="card">
+    <h3>AI Recommendation Panel</h3>
+    {% if not show_ai_panel %}
+      <p class="muted">
+        To reduce automation bias, the AI recommendation is collapsed until you review the case information above and choose to open it.
+      </p>
+      <form method="post" action="{{ url_for('review.open_recommendation', case_id=case['case_id']) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-secondary">Open AI Recommendation</button>
+      </form>
+    {% else %}
+      <div class="alert alert-warning">
+        <strong>Advisory notice:</strong> This AI output is advisory only and may be incorrect. A human reviewer must make the final decision.
+      </div>
+      <table>
+        <tbody>
+          <tr><th>Summary</th><td>{{ recommendation['summary'] }}</td></tr>
+          <tr><th>Risk</th><td>{{ recommendation['risk_score'] }} / 100 — <strong>{{ recommendation['risk_level'] }}</strong> (system-derived)</td></tr>
+          <tr><th>Recommended Action</th><td><strong>{{ recommendation['recommended_action'] }}</strong></td></tr>
+          <tr>
+            <th>Reasons For</th>
+            <td>
+              {% if recommendation['reasons_for_list'] %}
+                <ul>{% for item in recommendation['reasons_for_list'] %}<li>{{ item }}</li>{% endfor %}</ul>
+              {% else %}
+                None listed
+              {% endif %}
+            </td>
+          </tr>
+          <tr>
+            <th>Reasons Against</th>
+            <td>
+              {% if recommendation['reasons_against_list'] %}
+                <ul>{% for item in recommendation['reasons_against_list'] %}<li>{{ item }}</li>{% endfor %}</ul>
+              {% else %}
+                None listed
+              {% endif %}
+            </td>
+          </tr>
+          <tr>
+            <th>Missing Information</th>
+            <td>
+              {% if recommendation['missing_info_list'] %}
+                <ul>{% for item in recommendation['missing_info_list'] %}<li>{{ item }}</li>{% endfor %}</ul>
+              {% else %}
+                None listed
+              {% endif %}
+            </td>
+          </tr>
+          <tr>
+            <th>Confidence</th>
+            <td>
+              <strong>{{ recommendation['confidence'] }}</strong>
+              <span class="muted">(the model's own estimate, not a calibrated probability)</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted" style="margin-top: 0.75rem;">
+        Provider: <code>{{ recommendation['provider_name'] }}</code> |
+        Model: <code>{{ recommendation['model_name'] }}</code> |
+        Prompt: <code>{{ recommendation['prompt_version'] }}</code> |
+        Generated: <code>{{ recommendation['generated_at'] }}</code>
+      </p>
+    {% endif %}
+  </div>
 {% endif %}
 
 {% if g.user.role == 'Reviewer' and case['status'] in decidable_statuses %}

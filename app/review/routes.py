@@ -2,13 +2,42 @@
 
 from flask import Blueprint, current_app, flash, g, redirect, render_template, request, session, url_for
 
-from app.auth.routes import role_required
+from app.audit.service import AuditService, RECOMMENDATION_OPENED, utc_now_iso
+from app.auth.routes import login_required, role_required
 from app.auth.service import ROLE_ADMIN, ROLE_REVIEWER
+from app.cases.service import get_case
 from app.db import get_db, transaction
 from app.review.service import DecisionError, reopen_case, submit_decision, validate_decision_input
 from app.security import validate_csrf
 
 review_bp = Blueprint("review", __name__, url_prefix="/review")
+
+
+@review_bp.post("/<case_id>/open-recommendation")
+@login_required
+def open_recommendation(case_id: str):
+    """Explicitly open the collapsed AI panel, recording timestamp and audit entry (FR-34)."""
+    validate_csrf()
+    conn = get_db()
+    if get_case(conn, case_id) is None:
+        flash("Case not found.", "error")
+        return redirect(url_for("cases.queue_page"))
+
+    rec_opened_map = dict(session.get("rec_opened_at") or {})
+    if case_id not in rec_opened_map:
+        opened_ts = utc_now_iso()
+        rec_opened_map[case_id] = opened_ts
+        session["rec_opened_at"] = rec_opened_map
+        with transaction() as tconn:
+            AuditService.log(
+                tconn,
+                actor_id=int(g.user["user_id"]),
+                action_type=RECOMMENDATION_OPENED,
+                case_id=case_id,
+                details={"recommendation_opened_at": opened_ts},
+            )
+
+    return redirect(url_for("cases.detail_page", case_id=case_id))
 
 
 @review_bp.post("/<case_id>/confirm")

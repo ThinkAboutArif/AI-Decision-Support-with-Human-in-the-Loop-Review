@@ -1,5 +1,7 @@
 """Routes for CSV case import, review queue, and case detail (FR-08 to FR-13)."""
 
+import json
+
 from flask import Blueprint, abort, current_app, flash, g, render_template, request, session
 
 from app.audit.service import utc_now_iso
@@ -112,6 +114,17 @@ def detail_page(case_id: str):
     reasons = restricted_reasons(rec_dict)
     decisions = list_decisions_for_case(conn, case_id)
 
+    rec_opened_map = session.get("rec_opened_at") or {}
+    show_ai_panel = rec_dict is not None and case_id in rec_opened_map
+    rec_view = None
+    if show_ai_panel and rec_dict is not None:
+        rec_view = {
+            **rec_dict,
+            "reasons_for_list": json.loads(rec_dict["reasons_for"] or "[]"),
+            "reasons_against_list": json.loads(rec_dict["reasons_against"] or "[]"),
+            "missing_info_list": json.loads(rec_dict["missing_information"] or "[]"),
+        }
+
     if g.user["role"] == ROLE_REVIEWER and case["status"] in DECIDABLE_STATUSES:
         opened_map = dict(session.get("case_opened_at") or {})
         opened_map.setdefault(case_id, utc_now_iso())
@@ -120,7 +133,9 @@ def detail_page(case_id: str):
     return render_template(
         "cases/detail.html",
         case=case,
-        recommendation=recommendation,
+        recommendation=rec_view,
+        has_recommendation=rec_dict is not None,
+        show_ai_panel=show_ai_panel,
         is_restricted=bool(reasons),
         restricted_reasons=reasons,
         decisions=decisions,
