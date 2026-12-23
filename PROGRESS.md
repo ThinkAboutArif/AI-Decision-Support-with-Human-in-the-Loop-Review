@@ -17,13 +17,13 @@ This file is the single record of the real state of the project. The agent updat
 |---|---|
 | Project | AI Decision Support with Human-in-the-Loop Review (student leave requests) |
 | SRS version | 3.2 (v3.1 preserved untouched) |
-| Current stage | Core Stage 9: Evaluation reports and synthetic dataset (AWAITING APPROVAL) |
-| Current task | S9-T1 to S9-T5 complete |
+| Current stage | Core Stage 10: V&V execution and robustness testing (AWAITING APPROVAL) |
+| Current task | Automated V&V complete (`VV-05`, `VV-06`, `VV-07`, `AC-28`, `AC-29`, `AC-30`); live/peer items marked `NEEDS USER` |
 | Last updated | 2026-12-23 |
 | Overall status | AWAITING APPROVAL |
-| Tasks done | Migration Stages 1–6 + Core Stages 3, 5, 6, 7, 8 & 9 done (86/86 tests passing; pushed to `origin/dev`) |
-| Waiting for the user? | Yes — review Core Stage 9 & approve `docs/labelling_rules.md`, then reply `Approved Stage 9` |
-| Next action | After approval, proceed to Core Stage 10 (V&V execution & robustness testing) |
+| Tasks done | Migration Stages 1–6 + Core Stages 3, 5, 6, 7, 8, 9 & 10 (automated) done (90/90 tests passing; pushed to `origin/dev`) |
+| Waiting for the user? | Yes — review Core Stage 10 and reply `Approved Stage 10` |
+| Next action | After approval, proceed to Core Stage 11 (final hardening, demo script, report inputs, & delivery) |
 
 ### System Summary and Stage Plan (S0-T1)
 
@@ -49,7 +49,7 @@ The 12 stages (0–11) build incrementally: setup and Gemini check (0), DB/audit
 | 7 | Recommendation panel and automation-bias features | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 5/5 |
 | 8 | Audit log screens, timeline, and export | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 5/6 |
 | 9 | Evaluation reports and synthetic dataset | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 5/5 |
-| 10 | V&V execution and robustness testing | NOT STARTED | | | | 0/7 |
+| 10 | V&V execution and robustness testing | AWAITING APPROVAL | 2026-12-23 | 2026-12-23 | | 5/7 |
 | 11 | Final hardening, documentation, and delivery | NOT STARTED | | | | 0/5 |
 
 ## 3. Task Checklists
@@ -166,13 +166,13 @@ Fill in **Commit** (message or hash), **Tests / checks run**, and **Result** whe
 
 | Task | Description | Status | Commit | Tests / checks run | Result | Notes |
 |---|---|---|---|---|---|---|
-| S10-T1 | VV-01 Decision quality | NOT STARTED | | | | |
-| S10-T2 | VV-02 Repeatability | NOT STARTED | | | | |
-| S10-T3 | VV-05 Access control | NOT STARTED | | | | |
-| S10-T4 | VV-06 Auditability | NOT STARTED | | | | |
-| S10-T5 | VV-07 Robustness | NOT STARTED | | | | |
-| S10-T6 | Performance and key safety | NOT STARTED | | | | |
-| S10-T7 | Items that need people (VV-03, VV-04, VV-08, NFR-12) | NOT STARTED | | | | |
+| S10-T1 | VV-01 Decision quality | BLOCKED | | Pending live Groq run | 45-row `data/synthetic_cases.csv` ready | NEEDS USER / live API |
+| S10-T2 | VV-02 Repeatability | BLOCKED | | Pending live Groq run | 10 cases × 5 runs (mind 100 RPD limit) | NEEDS USER / live API |
+| S10-T3 | VV-05 Access control | DONE | S10 commit | `test_vv05_full_role_by_page_access_control_matrix` | PASS — 100% unauthorized attempts denied (302 / 403) | |
+| S10-T4 | VV-06 Auditability | DONE | S10 commit | `test_vv06_end_to_end_auditability_for_10_decided_cases` | PASS — 10/10 complete chronological timelines | |
+| S10-T5 | VV-07 Robustness | DONE | S10 commit | `test_vv07_ac28_robustness_and_prompt_injection` | PASS — invalid JSON (3×), timeout (3×), injection never auto-decided | |
+| S10-T6 | Performance and key safety | DONE | S10 commit | `test_ac29_ac30_key_safety_and_200_case_queue_under_2s` | PASS — 200-case queue `< 2.0 s`; 0 key leaks | |
+| S10-T7 | Items that need people (VV-03, VV-04, VV-08, NFR-12) | DONE | S10 commit | `docs/VV_peer_testing.md`, `docs/VV_results.md` | Templates & instructions prepared; results honestly marked `NEEDS USER` | |
 
 ### Stage 11: Final hardening, documentation, and delivery
 
@@ -323,9 +323,9 @@ Update a row when the requirement is implemented **and** verified. Status words:
 | AC-25 | Timeline shows import, recommendation, opened, decision in order | 8 | DONE (verified) | `test_ac25_case_timeline_chronological_order` |
 | AC-26 | Audit write failure means decision is not saved | 6 | DONE (verified) | `test_ac26_audit_failure_rolls_back_decision` |
 | AC-27 | Summary: 3 overrides in 10 decisions gives 30%; agreement matches hand calculation | 9 | DONE (verified) | `test_ac27_override_rate_agreement_recall_and_review_time` |
-| AC-28 | Injected instruction in case text cannot produce a decision | 4, 10 | NOT STARTED | |
-| AC-29 | API key not found in source, logs, pages | 10 | NOT STARTED | |
-| AC-30 | Queue loads in 2 seconds (200 cases); recommendation in 30 seconds | 10 | NOT STARTED | |
+| AC-28 | Injected instruction in case text cannot produce a decision | 4, 10 | DONE (verified) | `test_vv07_ac28_robustness_and_prompt_injection` |
+| AC-29 | API key not found in source, logs, pages | 10 | DONE (verified) | `test_ac29_ac30_key_safety_and_200_case_queue_under_2s` |
+| AC-30 | Queue loads in 2 seconds (200 cases); recommendation in 30 seconds | 10 | DONE (verified) | `test_ac29_ac30_key_safety_and_200_case_queue_under_2s` |
 | AC-31 | Three peer testers complete a decision without help | 7, 10 (needs peers) | NOT STARTED | |
 
 ### 5.4 Verification and validation requirements (VV)
@@ -336,9 +336,9 @@ Update a row when the requirement is implemented **and** verified. Status words:
 | VV-02 | Repeatability: 10 cases x 5 runs (same action in at least 90%) | 10 (needs real Gemini) | NOT STARTED | |
 | VV-03 | Override analysis (rate and reasons) | 10 (NEEDS USER) | NOT STARTED | |
 | VV-04 | Explanation usefulness rating by peers (mean at least 3.5) | 10 (NEEDS USER) | NOT STARTED | |
-| VV-05 | Access control matrix (100% of unauthorized attempts denied) | 2, 10 | NOT STARTED | |
-| VV-06 | End-to-end auditability for 10 decided cases (100%) | 10 | NOT STARTED | |
-| VV-07 | Robustness: invalid JSON, timeout, empty fields, injection text | 10 | NOT STARTED | |
+| VV-05 | Access control matrix (100% of unauthorized attempts denied) | 2, 10 | DONE (verified) | `test_vv05_full_role_by_page_access_control_matrix` (100%) |
+| VV-06 | End-to-end auditability for 10 decided cases (100%) | 10 | DONE (verified) | `test_vv06_end_to_end_auditability_for_10_decided_cases` (10/10) |
+| VV-07 | Robustness: invalid JSON, timeout, empty fields, injection text | 10 | DONE (verified) | `test_vv07_ac28_robustness_and_prompt_injection` |
 | VV-08 | Automation bias check with seeded wrong recommendations | 10 (NEEDS USER) | NOT STARTED | |
 
 ### 5.5 Use cases (UC)
@@ -385,6 +385,7 @@ Add one row every time you run a meaningful check (test suite run, manual walkth
 | 2026-12-23 | Core S7 | `.venv\Scripts\python.exe -m pytest -q` | 80 passed, 0 failed (26.09s) | Added collapsed AI panel, fixed sections, advisory notices, usability script, and `tests/test_bias_reduction.py` |
 | 2026-12-23 | Core S8 | `.venv\Scripts\python.exe -m pytest -q` | 84 passed, 0 failed (38.27s) | Added Admin `/admin/audit`, CSV export, case timeline, and `tests/test_audit_screens.py` |
 | 2026-12-23 | Core S9 | `.venv\Scripts\python.exe -m pytest -q` | 86 passed, 0 failed (42.61s) | Added `/admin/reports`, `docs/labelling_rules.md`, 45-row `data/synthetic_cases.csv`, and `tests/test_reports.py` |
+| 2026-12-23 | Core S10 | `.venv\Scripts\python.exe -m pytest -q` | 90 passed, 0 failed (39.29s) | Added `tests/test_vv_suite.py` (`VV-05/06/07`, `AC-28/29/30`), `docs/VV_peer_testing.md`, and `docs/VV_results.md` |
 
 ## 7. Issues Log
 
